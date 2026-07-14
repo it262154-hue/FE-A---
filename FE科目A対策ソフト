@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>基本情報 学習アプリ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f13;--bg2:#16161d;--bg3:#1e1e28;--bg4:#252532;--bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.13);--t:#f0eff8;--t2:#9896b0;--t3:#5e5c78;--ac:#7b6ef6;--ac2:#5b4fd4;--gl:rgba(123,110,246,.18);--gn:#4ade80;--gnb:rgba(74,222,128,.1);--rd:#f87171;--rdb:rgba(248,113,113,.1);--am:#fbbf24;--blb:rgba(96,165,250,.08);--tl:#2dd4bf;--r:12px;--rs:8px;--font:'Noto Sans JP',sans-serif;--mono:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0}
+body{display:flex;justify-content:center;align-items:stretch;background:var(--bg);color:var(--t);font-family:var(--font);overflow:hidden}
+#APP{
+  display:flex;flex-direction:column;
+  width:100%;max-width:480px;
+  height:100vh;height:100dvh;
+  background:var(--bg);position:relative;
+}
+#ROOT{display:contents}
+.auth-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:28px 20px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.auth-wrap::-webkit-scrollbar{display:none}
+.hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:52px;background:var(--bg);border-bottom:.5px solid var(--bd);z-index:5}
+.user-chip{display:flex;align-items:center;gap:6px;background:var(--bg3);border:.5px solid var(--bd2);border-radius:20px;padding:5px 10px;cursor:pointer;font-size:12px;color:var(--t2)}
+.user-av{width:20px;height:20px;border-radius:50%;background:var(--gl);border:1px solid var(--ac);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--ac)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px 32px}
+.scroll::-webkit-scrollbar{display:none}
+.nav{flex:0 0 56px;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg2);border-top:.5px solid var(--bd);z-index:5}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;color:var(--t3);font-family:var(--font);font-size:10px;padding:0;transition:color .15s;width:100%;height:56px}
+.nb.on{color:var(--ac)}
+.ni{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:background .15s;font-size:16px}
+.nb.on .ni{background:var(--gl)}
+.slbl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;margin-top:2px}
+.card{background:var(--bg2);border:.5px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.ctitle{font-size:13px;font-weight:700;color:var(--t);margin-bottom:10px}
+.fgrp{margin-bottom:12px}
+.flbl{display:block;font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.inp{width:100%;padding:10px 12px;border:.5px solid var(--bd2);border-radius:var(--rs);background:var(--bg3);color:var(--t);font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.inp:focus{border-color:var(--ac)}
+.inp::placeholder{color:var(--t3)}
+textarea.inp{resize:vertical;min-height:64px}
+select.inp{cursor:pointer}
+.btn{padding:9px 16px;border-radius:var(--rs);font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;border:.5px solid var(--bd2);background:var(--bg3);color:var(--t);transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btnp{background:var(--ac);border-color:var(--ac);color:#fff}
+.btnp:active{background:var(--ac2)}
+.btnf{width:100%;text-align:center;padding:12px;font-size:14px}
+.btnd{background:var(--rdb);border-color:rgba(248,113,113,.3);color:var(--rd)}
+.errt{font-size:12px;color:var(--rd);margin-top:8px;text-align:center}
+.okt{font-size:12px;color:var(--gn);margin-top:8px;text-align:center}
+.arow{display:flex;gap:8px;margin-top:10px}
+.mets{display:grid;gap:7px;margin-bottom:10px}
+.met{background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--rs);padding:10px 8px;text-align:center}
+.mv{font-size:22px;font-weight:700;font-family:var(--mono)}
+.mlbl{font-size:10px;color:var(--t3);margin-top:2px}
+.mdelta{font-size:10px;margin-top:3px}
+.brow{margin:5px 0}
+.bhead{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-bottom:3px}
+.bbg{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qcard{background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--r);padding:13px;cursor:pointer;transition:background .15s}
+.qcard:active{background:var(--bg4)}
+.qci{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px}
+.qct{font-size:13px;font-weight:700;color:var(--t)}
+.qcs{font-size:11px;color:var(--t3);margin-top:2px}
+.mlist{display:flex;flex-direction:column;gap:7px}
+.mitem{display:flex;align-items:center;gap:12px;background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--r);padding:13px;cursor:pointer;transition:background .15s}
+.mitem:active{background:var(--bg4)}
+.mico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.mbody{flex:1}
+.mtt{font-size:14px;font-weight:700;color:var(--t)}
+.mts{font-size:11px;color:var(--t3);margin-top:2px}
+.spanel{background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--r);padding:12px;margin-top:-2px;animation:fi .15s}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;padding:5px 12px;border-radius:20px;border:.5px solid var(--bd2);background:var(--bg4);color:var(--t2);cursor:pointer;transition:all .15s;font-family:var(--font)}
+.pill:active,.pill.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.pbar{height:3px;background:var(--bg4);border-radius:2px;margin-bottom:12px;overflow:hidden}
+.pfill{height:100%;background:var(--ac);border-radius:2px;transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qcnt{font-size:12px;color:var(--t3);font-family:var(--mono)}
+.qtxt{font-size:15px;color:var(--t);line-height:1.75;margin-bottom:14px}
+.chs{display:flex;flex-direction:column;gap:7px}
+.ch{display:block;width:100%;text-align:left;padding:12px 13px;border-radius:var(--rs);border:.5px solid var(--bd2);background:var(--bg3);font-size:14px;color:var(--t);font-family:var(--font);cursor:pointer;transition:all .15s;line-height:1.5}
+.ch:active{background:var(--bg4)}
+.ch.bok{background:var(--gnb);border-color:rgba(74,222,128,.4);color:var(--gn)}
+.ch.bng{background:var(--rdb);border-color:rgba(248,113,113,.4);color:var(--rd)}
+.expbox{margin-top:10px;padding:11px 13px;background:var(--blb);border:.5px solid rgba(96,165,250,.18);border-radius:var(--rs);font-size:13px;color:var(--t2);line-height:1.65;animation:fi .2s}
+.rhero{text-align:center;padding:22px 16px}
+.rpct{font-size:60px;font-weight:700;font-family:var(--mono)}
+.dkg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dkc{background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--r);padding:14px;cursor:pointer;transition:background .15s;position:relative;overflow:hidden}
+.dkc:active{background:var(--bg4)}
+.dkac{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.fsc{width:100%;perspective:1000px;cursor:pointer;user-select:none;margin-bottom:14px;min-height:210px}
+.fw{position:relative;width:100%;height:210px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.fw.flp{transform:rotateY(180deg)}
+.ff{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r);padding:24px 20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:.5px solid var(--bd2)}
+.ffr{background:var(--bg3)}
+.ffb{background:var(--bg3);border-color:rgba(45,212,191,.3);transform:rotateY(180deg)}
+.flbl2{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.ffr .flbl2{color:var(--t3)}
+.ffb .flbl2{color:var(--tl)}
+.fterm{font-size:24px;font-weight:700;color:var(--t);text-align:center;line-height:1.3}
+.fdef{font-size:14px;color:var(--t2);text-align:center;line-height:1.7}
+.fhint{font-size:11px;color:var(--t3);margin-top:12px}
+.jrow{display:flex;gap:8px;margin-top:4px}
+.jbtn{flex:1;padding:12px;border-radius:var(--rs);font-size:14px;font-weight:700;font-family:var(--font);cursor:pointer;border:.5px solid;transition:all .15s}
+.jbtn:active{transform:scale(.97)}
+.jno{background:var(--rdb);border-color:rgba(248,113,113,.3);color:var(--rd)}
+.jye{background:var(--gnb);border-color:rgba(74,222,128,.3);color:var(--gn)}
+.jsts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.jst{border-radius:var(--rs);padding:10px;text-align:center;border:.5px solid}
+.jsv{font-size:22px;font-weight:700;font-family:var(--mono)}
+.jsl{font-size:10px;margin-top:2px}
+.bc{display:flex;align-items:flex-end;gap:5px;height:72px;margin:8px 0}
+.bco{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.bcf{width:100%;border-radius:3px 3px 0 0;min-height:4px}
+.bcp{font-size:9px;color:var(--t3);font-family:var(--mono)}
+.bcd{font-size:9px;color:var(--t3)}
+.hrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:.5px solid var(--bd)}
+.hrow:last-child{border-bottom:none}
+.seg{display:flex;background:var(--bg3);border-radius:var(--rs);padding:3px;margin-bottom:14px}
+.sgb{flex:1;padding:7px;font-size:12px;font-weight:700;font-family:var(--font);border:none;border-radius:6px;cursor:pointer;background:none;color:var(--t3);transition:all .15s}
+.sgb.on{background:var(--bg2);color:var(--t);border:.5px solid var(--bd2)}
+.csvz{border:1.5px dashed var(--bd2);border-radius:var(--r);padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--bg3)}
+.csvz:hover{border-color:var(--ac)}
+.csvpv{background:var(--bg4);border-radius:var(--rs);padding:10px;margin-top:10px;max-height:130px;overflow-y:auto}
+.csvpv::-webkit-scrollbar{display:none}
+.csvr{font-size:11px;color:var(--t2);padding:3px 0;border-bottom:.5px solid var(--bd)}
+.csvr:last-child{border-bottom:none}
+.lrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:.5px solid var(--bd)}
+.lrow:last-child{border-bottom:none}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;z-index:100;animation:fi .15s}
+.msh{background:var(--bg2);border-radius:var(--r) var(--r) 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));border:.5px solid var(--bd2);width:100%;max-width:480px;margin:0 auto}
+.ldc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.dots{display:flex;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ac);animation:dtb .9s infinite ease-in-out}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dtb{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.pe{animation:fi .18s ease}
+</style>
+</head>
+<body>
+<div id="APP"><div id="ROOT"></div></div>
+<script>
+const FIELDS=['コンピュータ基礎','アルゴリズム','データ構造','ネットワーク','セキュリティ','データベース','ソフトウェア開発','マネジメント'];
+const CC={'ハードウェア':'#7b6ef6','ソフトウェア':'#60a5fa','ネットワーク':'#2dd4bf','データベース':'#4ade80','セキュリティ':'#f87171','アルゴリズム':'#c084fc','その他':'#9896b0'};
+const CI={'ハードウェア':'💻','ソフトウェア':'⚙️','ネットワーク':'🌐','データベース':'🗄️','セキュリティ':'🔐','アルゴリズム':'🧮','その他':'📖'};
+const cc=c=>CC[c]||'#9896b0';
+const ci=c=>CI[c]||'📖';
+const BQ=[
+  {id:1,field:'ネットワーク',year:2023,q:'IPアドレスのクラスAに属するアドレス範囲として正しいものはどれか。',choices:['0.0.0.0〜127.255.255.255','128.0.0.0〜191.255.255.255','192.0.0.0〜223.255.255.255','224.0.0.0〜239.255.255.255'],ans:0,exp:'クラスAは第1オクテットが0〜127の範囲です。'},
+  {id:2,field:'セキュリティ',year:2023,q:'公開鍵暗号方式の特徴として正しいものはどれか。',choices:['暗号化と復号に同じ鍵を使用する','鍵の配送問題を解決できる','共通鍵暗号方式より処理が速い','鍵の長さは必ず128ビットである'],ans:1,exp:'公開鍵暗号方式は鍵配送問題を解決できます。'},
+  {id:3,field:'アルゴリズム',year:2022,q:'バブルソートでn個のデータを整列するとき比較回数のオーダはどれか。',choices:['O(log n)','O(n)','O(n log n)','O(n²)'],ans:3,exp:'バブルソートはO(n²)の計算量です。'},
+  {id:4,field:'データベース',year:2022,q:'正規化の目的として最も適切なものはどれか。',choices:['データの冗長性を排除して整合性を保つ','アクセス速度を向上させる','バックアップを効率化する','暗号化強度を高める'],ans:0,exp:'正規化はデータの冗長性を排除し更新異常を防ぎます。'},
+  {id:5,field:'コンピュータ基礎',year:2024,q:'2進数の1011(2)を10進数に変換した値はどれか。',choices:['9','10','11','12'],ans:2,exp:'1×8+0×4+1×2+1×1=11です。'},
+  {id:6,field:'ソフトウェア開発',year:2024,q:'ウォーターフォールモデルの特徴として正しいものはどれか。',choices:['反復・増分的に進める','要件定義から一方向に進める','プロトタイプを繰り返す','スプリントを反復する'],ans:1,exp:'ウォーターフォールは各フェーズを一方向に進みます。'},
+  {id:7,field:'ネットワーク',year:2022,q:'HTTPSで使用されるプロトコルとして正しいものはどれか。',choices:['SSH','TLS','FTP','SMTP'],ans:1,exp:'HTTPSはTLSで暗号化します。'},
+  {id:8,field:'マネジメント',year:2023,q:'プロジェクトマネジメントにおけるリスクの定義として最も適切なものはどれか。',choices:['発生した問題','目標に影響を与える不確かな事象','プロジェクトの遅延','コストの超過'],ans:1,exp:'PMBOKでのリスクは「目標に影響を与える不確かな事象」です。'},
+  {id:9,field:'データ構造',year:2023,q:'スタックの特性として正しいものはどれか。',choices:['先入れ先出し','後入れ先出し','ランダムアクセス可能','両端で操作する'],ans:1,exp:'スタックはLIFO（後入れ先出し）構造です。'},
+  {id:10,field:'コンピュータ基礎',year:2024,q:'8ビット符号付き整数(2の補数)が表現できる範囲はどれか。',choices:['-127〜127','-128〜127','-128〜128','-256〜255'],ans:1,exp:'8ビット2の補数では-128〜127を表現できます。'},
+  {id:11,field:'アルゴリズム',year:2022,q:'二分探索の前提条件として正しいものはどれか。',choices:['データが整列されている','個数が偶数','連結リストに格納','重複がない'],ans:0,exp:'二分探索はソート済みデータが前提です。'},
+  {id:12,field:'セキュリティ',year:2024,q:'SQLインジェクションへの対策として最も適切なものはどれか。',choices:['プレースホルダの使用','パスワードの複雑化','HTTPSの使用','ファイアウォールの設置'],ans:0,exp:'プレースホルダでSQL文の構造を保護できます。'},
+];
+const AIQ=[
+  {id:901,field:'コンピュータ基礎',year:null,q:'16進数のFFを10進数に変換した値はどれか。',choices:['127','255','256','512'],ans:1,exp:'F=15なのでFF=15×16+15=255です。'},
+  {id:902,field:'セキュリティ',year:null,q:'フィッシング攻撃の説明として正しいものはどれか。',choices:['パケットを盗聴する','偽サイトで情報を詐取する','SQLを不正入力する','脆弱性で権限を奪う'],ans:1,exp:'フィッシングは偽サイト・偽メールで個人情報を詐取する攻撃です。'},
+  {id:903,field:'ネットワーク',year:null,q:'OSI参照モデルのトランスポート層のプロトコルはどれか。',choices:['IP','TCP','HTTP','Ethernet'],ans:1,exp:'TCPはトランスポート層（第4層）のプロトコルです。'},
+  {id:904,field:'データ構造',year:null,q:'キューの特性として正しいものはどれか。',choices:['後入れ先出し','先入れ先出し','ランダムアクセス可能','上端のみ操作'],ans:1,exp:'キューはFIFO（先入れ先出し）構造です。'},
+];
+const DC=[
+  {id:'d1',term:'CPU',def:'Central Processing Unit。コンピュータの演算・制御を行う中枢装置。',cat:'ハードウェア'},
+  {id:'d2',term:'RAM',def:'Random Access Memory。電源を切ると消える揮発性メモリ。プログラム実行中のデータを一時保存。',cat:'ハードウェア'},
+  {id:'d3',term:'OS',def:'Operating System。ハードウェアを管理しアプリに共通機能を提供するソフトウェア。',cat:'ソフトウェア'},
+  {id:'d4',term:'TCP/IP',def:'インターネットの基本プロトコル群。TCPが信頼性、IPがアドレッシングを担当。',cat:'ネットワーク'},
+  {id:'d5',term:'DNS',def:'Domain Name System。ドメイン名をIPアドレスに変換する仕組み。',cat:'ネットワーク'},
+  {id:'d6',term:'HTTP/HTTPS',def:'Web通信プロトコル。HTTPSはTLSで暗号化。ポートは80と443。',cat:'ネットワーク'},
+  {id:'d7',term:'SQL',def:'Structured Query Language。リレーショナルDBを操作する言語。SELECT/INSERT/UPDATE/DELETE等。',cat:'データベース'},
+  {id:'d8',term:'正規化',def:'データの冗長性を排除して整合性を保つ設計手法。第1〜第3正規形が基本。',cat:'データベース'},
+  {id:'d9',term:'暗号化',def:'データを第三者が読めない形式に変換すること。共通鍵（AES）と公開鍵（RSA）が代表的。',cat:'セキュリティ'},
+  {id:'d10',term:'ファイアウォール',def:'ネットワーク境界で通信を監視・フィルタリングするセキュリティ機能。',cat:'セキュリティ'},
+  {id:'d11',term:'O記法',def:'アルゴリズムの計算量を表す記法。O(1)定数・O(log n)対数・O(n)線形・O(n²)二乗等。',cat:'アルゴリズム'},
+  {id:'d12',term:'スタック',def:'LIFO（後入れ先出し）のデータ構造。push/popで操作。関数呼び出し管理等に使用。',cat:'アルゴリズム'},
+  {id:'d13',term:'キュー',def:'FIFO（先入れ先出し）のデータ構造。enqueue/dequeueで操作。タスク管理等に使用。',cat:'アルゴリズム'},
+  {id:'d14',term:'API',def:'Application Programming Interface。ソフトウェア間の連携仕様。',cat:'ソフトウェア'},
+  {id:'d15',term:'ウォーターフォール',def:'開発工程を順番に進める手法。要件定義→設計→実装→テスト→運用。',cat:'その他'},
+  {id:'d16',term:'アジャイル',def:'短いサイクル（スプリント）を反復する開発手法。変化に柔軟に対応できる。',cat:'その他'},
+];
+
+let S={
+  view:'auth',aMode:'login',aErr:'',aOk:'',
+  user:null,data:null,
+  tab:'home',
+  qMode:null,qLabel:'',qPool:[],qIdx:0,qAns:false,qRes:[],
+  yF:null,fF:null,sYP:false,sFP:false,
+  fcV:'decks',fcDN:'',fcDeck:[],fcI:0,fcFlip:false,fcK:[],fcG:[],fcRe:false,
+  aTab:'quiz',csvQ:true,cpQ:[],cpC:[],qDetailOpen:null,
+  timerMode:false,timerSec:20,timerLeft:0,showTimerPanel:false,
+  dictSearch:'',dictAddOpen:false,
+  planTab:'user',planSubTab:'plan',
+  schedAddOpen:false,schedAddOwner:'user',
+  sUM:false,umTab:'main',
+  tutStep:null,
+};
+
+const lsG=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const hp=pw=>{let h=5381;for(let i=0;i<pw.length;i++)h=((h<<5)+h)^pw.charCodeAt(i);return(h>>>0).toString(36)};
+const uk=n=>'ki_u_'+n.toLowerCase();
+const dk=n=>'ki_d_'+n.toLowerCase();
+const dd=()=>({scores:[],wIds:[],uQ:[],cards:JSON.parse(JSON.stringify(DC)),userDict:[],streak:0,lastDate:null,isNew:true,examDate:'',userPlan:{dailyQ:10,dailyCards:20,memo:'',schedule:[]},aiPlan:null,todayDone:{q:0,cards:0}});
+
+function upStreak(d){
+  const t=new Date().toDateString();
+  if(d.lastDate===t)return;
+  const y=new Date(Date.now()-86400000).toDateString();
+  d.streak=(d.lastDate===y)?(d.streak||0)+1:1;
+  d.lastDate=t;
+}
+function save(){if(S.user)lsS(dk(S.user.nick),S.data)}
+
+function doReg(nick,pw){
+  if(nick.length<2||nick.length>12)return'ニックネームは2〜12文字にしてください';
+  if(!/^[a-zA-Z0-9ぁ-んァ-ン一-龥]+$/.test(nick))return'使用できない文字が含まれています';
+  if(pw.length<4)return'パスワードは4文字以上にしてください';
+  if(lsG(uk(nick)))return'そのニックネームはすでに使われています';
+  lsS(uk(nick),{nick,pw:hp(pw)});lsS(dk(nick),dd());return null;
+}
+function doLogin(nick,pw){
+  const u=lsG(uk(nick));if(!u)return'ニックネームが見つかりません';
+  if(u.pw!==hp(pw))return'パスワードが正しくありません';
+  const d=lsG(dk(nick))||dd();
+  if(!d.cards)d.cards=JSON.parse(JSON.stringify(DC));
+  if(!d.uQ)d.uQ=[];if(!d.wIds)d.wIds=[];if(!d.userDict)d.userDict=[];
+  if(!d.examDate)d.examDate='';
+  if(!d.userPlan)d.userPlan={dailyQ:10,dailyCards:20,memo:'',schedule:[]};
+  if(!d.aiPlan)d.aiPlan=null;
+  if(!d.todayDone)d.todayDone={q:0,cards:0};
+  // reset today's done if new day
+  const todayStr=new Date().toDateString();
+  if(d.todayDoneDate!==todayStr){d.todayDone={q:0,cards:0};d.todayDoneDate=todayStr;}
+  upStreak(d);return{user:{nick:u.nick},data:d};
+}
+
+const $=id=>document.getElementById(id);
+const pc=p=>p>=80?'var(--gn)':p>=60?'var(--am)':'var(--rd)';
+const avg=()=>{const s=S.data.scores;if(!s.length)return 0;return Math.round(s.reduce((a,b)=>a+b.score/b.total*100,0)/s.length)};
+const lsc=()=>{const s=S.data.scores;if(!s.length)return 0;const x=s[s.length-1];return Math.round(x.score/x.total*100)};
+const fp=f=>{const q=BQ.filter(x=>x.field===f);if(!q.length)return 100;const w=q.filter(x=>S.data.wIds.includes(x.id)).length;return Math.round((q.length-w)/q.length*100)};
+const wf=()=>FIELDS.slice().sort((a,b)=>fp(a)-fp(b))[0];
+const ld=()=>'<div class="ldc"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div style="font-size:13px;color:var(--t3)">読み込み中...</div></div>';
+const ds=()=>`${new Date().getMonth()+1}/${new Date().getDate()}`;
+const al=i=>String.fromCharCode(65+i);
+
+// ═══════════════════════ DICTIONARY TAB ═══════════════════════
+function rDict(){
+  return `<div style="margin-bottom:10px">
+  <div style="position:relative">
+    <input class="inp" id="dict-search" type="text" placeholder="🔍 用語・説明を検索..."
+      style="padding-right:36px"
+      oninput="onDictSearch(this.value)"
+      value="">
+    <button id="dict-clear" onclick="clearDictSearch()" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--t3);font-size:18px;line-height:1">✕</button>
+  </div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+  <div class="slbl" id="dict-count" style="margin:0"></div>
+  <button class="btn" style="font-size:12px;padding:5px 12px" onclick="S.dictAddOpen=!S.dictAddOpen;render()">
+    ${S.dictAddOpen?'▲ 閉じる':'➕ 語句を追加'}
+  </button>
+</div>
+${S.dictAddOpen?`<div class="card" style="margin-bottom:10px;border:.5px solid rgba(123,110,246,.3)">
+  <div style="font-size:12px;font-weight:700;color:var(--ac);margin-bottom:10px">新しい語句を追加</div>
+  <div class="fgrp"><label class="flbl">用語名</label><input class="inp" id="dw" type="text" placeholder="例：ポート番号"></div>
+  <div class="fgrp"><label class="flbl">解説</label><textarea class="inp" id="dd2" placeholder="用語の意味・解説を入力..."></textarea></div>
+  <button class="btn btnp btnf" onclick="addDictEntry()">辞書に追加する</button>
+</div>`:''}
+<div id="dict-list"></div>`;
+}
+
+function onDictSearch(val){
+  S.dictSearch = val;
+  const clearBtn = document.getElementById('dict-clear');
+  if(clearBtn) clearBtn.style.display = val ? 'block' : 'none';
+  renderDictList();
+}
+
+function clearDictSearch(){
+  S.dictSearch = '';
+  const inp = document.getElementById('dict-search');
+  if(inp){ inp.value = ''; inp.focus(); }
+  const clearBtn = document.getElementById('dict-clear');
+  if(clearBtn) clearBtn.style.display = 'none';
+  renderDictList();
+}
+
+function renderDictList(){
+  const listEl = document.getElementById('dict-list');
+  const countEl = document.getElementById('dict-count');
+  if(!listEl) return;
+  const all = [...DICT, ...(S.data.userDict||[]).map(e=>({w:e.w,d:e.d,user:true}))];
+  const q = S.dictSearch.trim().toLowerCase();
+  const filtered = q ? all.filter(e=>e.w.toLowerCase().includes(q)||e.d.toLowerCase().includes(q)) : all;
+  const sorted = filtered.slice().sort((a,b)=>a.w.localeCompare(b.w,'ja'));
+  if(countEl) countEl.textContent = sorted.length + '件' + (q ? ' (検索結果)' : ' / ' + all.length + '語');
+  if(sorted.length===0){
+    listEl.innerHTML = `<div class="card"><div style="font-size:13px;color:var(--t3);text-align:center;padding:8px 0">「${S.dictSearch}」に一致する語句が見つかりません</div></div>`;
+    return;
+  }
+  listEl.innerHTML = `<div class="card" style="padding:0;overflow:hidden">
+  ${sorted.map((e,i)=>{
+    const safew = e.w.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div style="padding:12px 14px;${i<sorted.length-1?'border-bottom:.5px solid var(--bd);':''}display:flex;align-items:flex-start;gap:10px">
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+        <span style="font-size:14px;font-weight:700;color:var(--t)">${e.w}</span>
+        ${e.user?'<span style="font-size:9px;padding:1px 6px;border-radius:8px;background:var(--gl);color:var(--ac);font-weight:700">自分</span>':''}
+      </div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.65">${e.d}</div>
+    </div>
+    ${e.user?`<button onclick="delDictEntry('${safew}');event.stopPropagation()" class="btn btnd" style="font-size:11px;padding:4px 9px;flex-shrink:0">削除</button>`:''}
+  </div>`;
+  }).join('')}
+</div>`;
+}
+
+function addDictEntry(){
+  const w=($('dw')||{}).value?.trim();
+  const d=($('dd2')||{}).value?.trim();
+  if(!w||!d){alert('用語名と解説を入力してください');return}
+  if(!S.data.userDict)S.data.userDict=[];
+  if([...DICT,...S.data.userDict].find(e=>e.w===w)){alert('同じ用語名がすでに存在します');return}
+  S.data.userDict.push({w,d,id:'ud'+Date.now()});
+  save();
+  S.dictAddOpen=false;
+  render();
+}
+
+function delDictEntry(w){
+  if(!confirm(w+'を削除しますか？'))return;
+  S.data.userDict=(S.data.userDict||[]).filter(e=>e.w!==w);
+  save();render();
+}
+
+// ═══════════ TIMER ═══════════
+let _timerInterval = null;
+
+function startTimer(){
+  stopTimer();
+  S.timerMode = true;
+  S.timerLeft = S.timerSec;
+  updateTimerDOM();
+  _timerInterval = setInterval(()=>{
+    S.timerLeft--;
+    if(S.timerLeft <= 0){
+      S.timerLeft = 0;
+      stopTimer();
+      onTimerExpire();
+    } else {
+      updateTimerDOM();
+    }
+  }, 1000);
+}
+
+function stopTimer(){
+  if(_timerInterval){ clearInterval(_timerInterval); _timerInterval=null; }
+}
+
+function updateTimerDOM(){
+  const disp = document.getElementById('TIMER-DISP');
+  const bar  = document.getElementById('TIMER-BAR');
+  if(!disp || !bar) return;
+  const color = S.timerLeft<=5?'var(--rd)':S.timerLeft<=10?'var(--am)':'var(--tl)';
+  disp.textContent = S.timerLeft + 's';
+  disp.style.color = color;
+  bar.style.width  = (S.timerLeft/S.timerSec*100) + '%';
+  bar.style.background = color;
+}
+
+function onTimerExpire(){
+  if(S.qAns) return;
+  // time up: force wrong answer
+  S.qAns = true;
+  const q = S.qPool[S.qIdx];
+  S.qRes.push({q, correct:false, timeUp:true});
+  const w = S.data.wIds;
+  if(!w.includes(q.id)) w.push(q.id);
+  // grey out all choices, highlight correct
+  document.querySelectorAll('.ch').forEach((el,idx)=>{
+    el.disabled = true;
+    if(idx===q.ans) el.classList.add('bok');
+  });
+  // show time-up message
+  const e = document.getElementById('EXP');
+  if(e){
+    e.innerHTML = `<div class="expbox">
+      <div style="font-weight:700;margin-bottom:5px;color:var(--rd)">⏰ 時間切れ！</div>
+      正解は <strong>${al(q.ans)}. ${q.choices[q.ans]}</strong> でした。<br><br>${q.exp}
+    </div>`;
+    e.style.display = 'block';
+  }
+  const nxt = document.getElementById('NXT');
+  if(nxt) nxt.style.display = 'flex';
+  window._currentTermQ = q;
+}
+
+
+// ═══════════════════ TUTORIAL ═══════════════════
+const TUT_STEPS = [
+  {
+    icon:'👋',
+    title:'ようこそ！基本情報 学習へ',
+    body:'このアプリで基本情報技術者試験の合格を目指しましょう！<br>まずアプリの使い方を簡単に説明します。',
+    highlight:null
+  },
+  {
+    icon:'📝',
+    title:'問題を解こう',
+    body:'「問題」タブでは過去問・ランダム出題・AI生成問題など様々なモードで演習できます。<br>答えた後は解説と重要語句の解説が表示されます。',
+    highlight:'quiz'
+  },
+  {
+    icon:'🃏',
+    title:'フラッシュカードで暗記',
+    body:'「カード」タブではカードをタップして裏返し、用語の意味を確認できます。<br>「覚えた / もう一度」で仕分けして効率よく暗記しましょう。',
+    highlight:'cards'
+  },
+  {
+    icon:'📖',
+    title:'辞書で語句を調べる',
+    body:'「辞書」タブでIT用語を検索できます。<br>自分でオリジナルの語句を追加することもできます！',
+    highlight:'dict'
+  },
+  {
+    icon:'➕',
+    title:'問題・カードを自分で追加',
+    body:'「追加」タブでオリジナルの問題や暗記カードを作成できます。<br>CSVファイルから一括インポートも可能です。',
+    highlight:'add'
+  },
+  {
+    icon:'⏱',
+    title:'タイムアタックで腕試し',
+    body:'「問題」タブの一番下にある「タイムアタック」モードで制限時間付き演習ができます。<br>本番試験を意識した練習にぴったりです！',
+    highlight:'quiz'
+  },
+  {
+    icon:'📤',
+    title:'データを引き継ごう',
+    body:'右上のアイコン → <strong>エクスポート</strong> でデータをコピーできます。<br>別の端末では <strong>インポート</strong> で貼り付けるだけ。自作問題・カード・辞書もすべて引き継げます！',
+    highlight:null
+  },
+  {
+    icon:'📖',
+    title:'チュートリアルをもう一度見るには',
+    body:'右上のアイコン →ユーザーメニューの<br><strong>「チュートリアルを再表示」</strong>ボタンをタップするといつでも確認できます。',
+    highlight:null
+  },
+  {
+    icon:'🎉',
+    title:'準備完了！',
+    body:'基本的な使い方の説明は以上です。<br>まずはランダム出題で腕試しをしてみましょう！',
+    highlight:null
+  },
+];
+
+function rTut(){
+  const step = TUT_STEPS[S.tutStep];
+  if(!step) return '';
+  const isLast = S.tutStep === TUT_STEPS.length - 1;
+  const isFirst = S.tutStep === 0;
+
+  // Nav highlight indicators
+  const navItems = ['home','quiz','cards','dict','add'];
+
+  return `<div style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(0,0,0,0.72);padding:0 0 72px;">
+
+    <!-- nav highlight glow -->
+    ${step.highlight ? `<div style="position:absolute;bottom:0;left:0;right:0;height:72px;background:linear-gradient(to top,rgba(123,110,246,0.18),transparent);pointer-events:none"></div>` : ''}
+
+    <!-- card -->
+    <div style="width:calc(100% - 32px);max-width:448px;background:var(--bg2);border:.5px solid rgba(123,110,246,.4);border-radius:var(--r);padding:24px;animation:fi .25s ease;position:relative">
+
+      <!-- step dots -->
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:18px">
+        ${TUT_STEPS.map((_,i)=>`<div style="width:${i===S.tutStep?'20':'6'}px;height:6px;border-radius:3px;background:${i===S.tutStep?'var(--ac)':'var(--bg4)'};transition:all .3s"></div>`).join('')}
+      </div>
+
+      <!-- icon + title -->
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:40px;margin-bottom:10px">${step.icon}</div>
+        <div style="font-size:17px;font-weight:700;color:var(--t);margin-bottom:8px">${step.title}</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.75">${step.body}</div>
+      </div>
+
+      <!-- nav preview if highlight -->
+      ${step.highlight ? `<div style="display:flex;background:var(--bg3);border-radius:var(--r);padding:6px;margin-bottom:16px;gap:0">
+        ${navItems.map(t=>{
+          const icons={home:'🏠',quiz:'📝',cards:'🃏',dict:'📖',plan:'📅',add:'➕'};
+          const labels={home:'ホーム',quiz:'問題',cards:'カード',dict:'辞書',plan:'計画',add:'追加'};
+          const isHL = t===step.highlight;
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:var(--rs);background:${isHL?'var(--glow)':'none'};color:${isHL?'var(--ac)':'var(--t3)'};font-size:10px;transition:all .3s">
+            <div style="font-size:17px">${icons[t]}</div>
+            <span style="font-weight:${isHL?700:400}">${labels[t]}</span>
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+
+      <!-- buttons -->
+      <div style="display:flex;gap:8px">
+        ${!isFirst ? `<button class="btn" style="flex:1;font-size:13px" onclick="tutPrev()">← 戻る</button>` : ''}
+        <button class="btn btnp" style="flex:2;font-size:14px" onclick="${isLast?'tutFinish()':'tutNext()'}">
+          ${isLast?'🚀 はじめる！':'次へ →'}
+        </button>
+      </div>
+
+      <!-- skip -->
+      ${!isLast ? `<div style="text-align:center;margin-top:12px"><button onclick="tutFinish()" style="background:none;border:none;font-size:12px;color:var(--t3);cursor:pointer;font-family:var(--font)">スキップ</button></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function tutNext(){ S.tutStep = Math.min(S.tutStep+1, TUT_STEPS.length-1); render(); }
+function tutPrev(){ S.tutStep = Math.max(S.tutStep-1, 0); render(); }
+function tutFinish(){
+  S.tutStep = null;
+  S.data.isNew = false;
+  save();
+  render();
+}
+
+
+// ═══════════════════════ PLAN TAB ═══════════════════════
+function rPlan(){
+  const hasPlanTab = true;
+  return `<div class="seg" style="margin-bottom:14px">
+  <button class="sgb ${S.planTab==='user'?'on':''}" onclick="S.planTab='user';render()">👤 自分の計画</button>
+  <button class="sgb ${S.planTab==='ai'?'on':''}" onclick="S.planTab='ai';render()">✨ AI計画</button>
+</div>
+${S.planTab==='user'?rPlanUser():rPlanAI()}`;
+}
+
+// ── 自分の計画 ──
+function rPlanUser(){
+  const p=S.data.userPlan||{dailyQ:10,dailyCards:20,memo:'',schedule:[]};
+  const done=S.data.todayDone||{q:0,cards:0};
+  const days=daysUntilExam();
+  return `
+<!-- 試験日設定 -->
+<div class="card">
+  <div class="ctitle">🗓 試験日設定</div>
+  <div class="fgrp">
+    <label class="flbl">試験日</label>
+    <input class="inp" type="date" id="exam-date" value="${S.data.examDate||''}"
+      onchange="S.data.examDate=this.value;save();render()" oninput="S.data.examDate=this.value;save();render()">
+  </div>
+  ${days!==null?`<div style="font-size:13px;color:var(--t2);margin-top:4px">試験まで <strong style="color:${days<=7?'var(--rd)':days<=30?'var(--am)':'var(--ac)'};font-family:var(--mono);font-size:20px">${days}</strong> 日</div>`:''}
+</div>
+
+<!-- 自分のノルマ設定 -->
+<div class="card">
+  <div class="ctitle">📋 1日のノルマ設定</div>
+  <div class="fgrp">
+    <label class="flbl">問題演習（問/日）</label>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input class="inp" type="range" min="5" max="50" step="5" value="${p.dailyQ}"
+        oninput="S.data.userPlan.dailyQ=parseInt(this.value);save();document.getElementById('dq-val').textContent=this.value+'問'"
+        style="flex:1;accent-color:var(--ac)">
+      <span id="dq-val" style="font-size:14px;font-weight:700;font-family:var(--mono);color:var(--ac);min-width:36px">${p.dailyQ}問</span>
+    </div>
+  </div>
+  <div class="fgrp">
+    <label class="flbl">フラッシュカード（枚/日）</label>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input class="inp" type="range" min="5" max="60" step="5" value="${p.dailyCards}"
+        oninput="S.data.userPlan.dailyCards=parseInt(this.value);save();document.getElementById('dc-val').textContent=this.value+'枚'"
+        style="flex:1;accent-color:var(--tl)">
+      <span id="dc-val" style="font-size:14px;font-weight:700;font-family:var(--mono);color:var(--tl);min-width:36px">${p.dailyCards}枚</span>
+    </div>
+  </div>
+</div>
+
+<!-- 今日のノルマ進捗 -->
+<div class="card">
+  <div class="ctitle">📊 今日の進捗</div>
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:4px">
+      <span>📝 問題演習</span><span style="font-family:var(--mono);font-weight:700;color:${done.q>=p.dailyQ?'var(--gn)':'var(--t)'}">${done.q} / ${p.dailyQ}問</span>
+    </div>
+    <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(100,Math.round((done.q/Math.max(p.dailyQ,1))*100))}%;background:var(--ac);border-radius:5px;transition:width .6s"></div>
+    </div>
+  </div>
+  <div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:4px">
+      <span>🃏 フラッシュカード</span><span style="font-family:var(--mono);font-weight:700;color:${done.cards>=p.dailyCards?'var(--gn)':'var(--t)'}">${done.cards} / ${p.dailyCards}枚</span>
+    </div>
+    <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(100,Math.round((done.cards/Math.max(p.dailyCards,1))*100))}%;background:var(--tl);border-radius:5px;transition:width .6s"></div>
+    </div>
+  </div>
+  ${done.q>=p.dailyQ&&done.cards>=p.dailyCards?
+    `<div style="margin-top:12px;padding:10px;background:var(--gnb);border:.5px solid rgba(74,222,128,.3);border-radius:var(--rs);text-align:center;font-size:14px;font-weight:700;color:var(--gn)">🎉 今日のノルマ達成！</div>`:''}
+</div>
+
+<!-- スケジュール帳 -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="ctitle" style="margin:0">📅 スケジュール帳</div>
+    <button class="btn" style="font-size:11px;padding:4px 10px" onclick="addScheduleItem('user')">${S.schedAddOpen&&S.schedAddOwner==='user'?'▲ 閉じる':'＋ 追加'}</button>
+  </div>
+  ${S.schedAddOpen&&S.schedAddOwner==='user'?`<div style="background:var(--bg3);border:.5px solid rgba(123,110,246,.3);border-radius:var(--rs);padding:12px;margin-bottom:10px">
+    <div class="fgrp" style="margin-bottom:8px"><label class="flbl" style="margin-bottom:4px">内容</label><input class="inp" id="sched-text" type="text" placeholder="例：ネットワーク分野を10問解く"></div>
+    <div class="fgrp" style="margin-bottom:10px"><label class="flbl" style="margin-bottom:4px">日付（任意）</label><input class="inp" id="sched-date" type="date"></div>
+    <button class="btn btnp" style="width:100%" onclick="submitScheduleItem()">追加する</button>
+  </div>`:''}
+  <div id="user-schedule-list">
+    ${rScheduleList(p.schedule||[],'user')}
+  </div>
+</div>
+
+<!-- メモ -->
+<div class="card">
+  <div class="ctitle">📝 学習メモ</div>
+  <textarea class="inp" placeholder="学習の目標や気づきをメモしよう..." style="min-height:80px"
+    onchange="S.data.userPlan.memo=this.value;save()">${p.memo||''}</textarea>
+</div>`;
+}
+
+function rScheduleList(schedule, owner){
+  if(!schedule.length) return `<div style="font-size:13px;color:var(--t3);text-align:center;padding:6px 0">スケジュールがありません</div>`;
+  return schedule.map((item,i)=>`
+  <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:.5px solid var(--bd)">
+    <input type="checkbox" ${item.done?'checked':''} onclick="toggleSchedule('${owner}',${i})"
+      style="margin-top:3px;accent-color:var(--ac);width:16px;height:16px;flex-shrink:0;cursor:pointer">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:${item.done?'var(--t3)':'var(--t)'};text-decoration:${item.done?'line-through':'none'}">${item.text}</div>
+      ${item.date?`<div style="font-size:10px;color:var(--t3);margin-top:1px">${item.date}</div>`:''}
+    </div>
+    ${owner==='user'?`<button onclick="delSchedule('${owner}',${i})" class="btn btnd" style="font-size:10px;padding:3px 8px;flex-shrink:0">削除</button>`:''}
+  </div>`).join('');
+}
+
+function addScheduleItem(owner){
+  // show inline form by toggling state
+  S.schedAddOwner = owner;
+  S.schedAddOpen = !S.schedAddOpen || S.schedAddOwner !== owner;
+  if(S.schedAddOwner !== owner) S.schedAddOwner = owner;
+  render();
+}
+function submitScheduleItem(){
+  const textEl = document.getElementById('sched-text');
+  const dateEl = document.getElementById('sched-date');
+  if(!textEl||!textEl.value.trim()){alert('内容を入力してください');return;}
+  const owner = S.schedAddOwner||'user';
+  if(owner==='user'){
+    if(!S.data.userPlan.schedule)S.data.userPlan.schedule=[];
+    S.data.userPlan.schedule.push({text:textEl.value.trim(),date:dateEl?dateEl.value:'',done:false});
+  } else {
+    if(!S.data.aiPlan)return;
+    if(!S.data.aiPlan.schedule)S.data.aiPlan.schedule=[];
+    S.data.aiPlan.schedule.push({text:textEl.value.trim(),date:dateEl?dateEl.value:'',done:false});
+  }
+  S.schedAddOpen=false;
+  save();render();
+}
+function toggleSchedule(owner,i){
+  const arr = owner==='user'?S.data.userPlan.schedule:S.data.aiPlan.schedule;
+  if(arr&&arr[i]) arr[i].done=!arr[i].done;
+  save();render();
+}
+function delSchedule(owner,i){
+  const arr = owner==='user'?S.data.userPlan.schedule:S.data.aiPlan.schedule;
+  if(arr) arr.splice(i,1);
+  save();render();
+}
+
+// ── AI計画 ──
+function rPlanAI(){
+  const aiP=S.data.aiPlan;
+  const done=S.data.todayDone||{q:0,cards:0};
+  const days=daysUntilExam();
+  const a=avg();
+  const w=wf();
+  const wp=fp(w);
+
+  if(!aiP){
+    return `<div class="card" style="text-align:center;padding:24px 16px">
+    <div style="font-size:36px;margin-bottom:12px">✨</div>
+    <div style="font-size:15px;font-weight:700;color:var(--t);margin-bottom:8px">AIが学習計画を立てます</div>
+    <div style="font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:16px">
+      あなたの成績・弱点・残り日数を分析して<br>最適な1日のノルマとスケジュールを提案します
+    </div>
+    ${!S.data.examDate?`<div style="font-size:12px;color:var(--am);margin-bottom:14px;padding:8px 12px;background:var(--amber-bg);border-radius:var(--rs);border:.5px solid rgba(251,191,36,.25)">⚠ 先に「自分の計画」タブで試験日を設定してください</div>`:''}
+    <button class="btn btnp" style="font-size:14px;padding:12px 24px" onclick="genAIPlan()">🤖 AI計画を生成する</button>
+  </div>`;
+  }
+
+  return `
+<!-- AI提案ノルマ -->
+<div class="card" style="border:.5px solid rgba(123,110,246,.3)">
+  <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px">
+    <div class="ctitle" style="margin:0">✨ AI提案ノルマ</div>
+    <span style="font-size:9px;padding:2px 7px;border-radius:8px;background:var(--gl);color:var(--ac);font-weight:700">AI生成</span>
+  </div>
+  <div style="font-size:12px;color:var(--t2);line-height:1.65;margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--rs)">${aiP.advice||''}</div>
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:4px">
+      <span>📝 問題演習</span><span style="font-family:var(--mono);font-weight:700;color:${done.q>=aiP.dailyQ?'var(--gn)':'var(--t)'}">${done.q} / ${aiP.dailyQ}問</span>
+    </div>
+    <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(100,Math.round((done.q/Math.max(aiP.dailyQ,1))*100))}%;background:var(--ac);border-radius:5px;transition:width .6s"></div>
+    </div>
+  </div>
+  <div style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:4px">
+      <span>🃏 フラッシュカード</span><span style="font-family:var(--mono);font-weight:700;color:${done.cards>=aiP.dailyCards?'var(--gn)':'var(--t)'}">${done.cards} / ${aiP.dailyCards}枚</span>
+    </div>
+    <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden">
+      <div style="height:100%;width:${Math.min(100,Math.round((done.cards/Math.max(aiP.dailyCards,1))*100))}%;background:var(--tl);border-radius:5px;transition:width .6s"></div>
+    </div>
+  </div>
+  ${done.q>=aiP.dailyQ&&done.cards>=aiP.dailyCards?
+    `<div style="padding:10px;background:var(--gnb);border:.5px solid rgba(74,222,128,.3);border-radius:var(--rs);text-align:center;font-size:14px;font-weight:700;color:var(--gn)">🎉 今日のノルマ達成！</div>`:''}
+  <button class="btn" style="width:100%;margin-top:12px;font-size:12px" onclick="genAIPlan()">🔄 AI計画を再生成</button>
+</div>
+
+<!-- 重点分野 -->
+${aiP.focusFields&&aiP.focusFields.length?`<div class="card">
+  <div class="ctitle">🎯 AI推奨 重点分野</div>
+  ${aiP.focusFields.map(f=>{const p=fp(f);return`<div class="brow"><div class="bhead"><span>${f}</span><span style="color:${pc(p)};font-family:var(--mono);font-weight:700">${p}%</span></div><div class="bbg"><div class="bfill" data-w="${p}%" style="width:0%;background:${pc(p)}"></div></div></div>`}).join('')}
+  <button class="btn btnd" style="width:100%;margin-top:10px;font-size:12px" onclick="sqF('${aiP.focusFields[0]}')">最優先分野を練習 →</button>
+</div>`:''}
+
+<!-- AIスケジュール -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="ctitle" style="margin:0">📅 AIスケジュール</div>
+    <button class="btn" style="font-size:11px;padding:4px 10px" onclick="addScheduleItem('ai')">${S.schedAddOpen&&S.schedAddOwner==='ai'?'▲ 閉じる':'＋ 追加'}</button>
+  </div>
+  ${S.schedAddOpen&&S.schedAddOwner==='ai'?`<div style="background:var(--bg3);border:.5px solid rgba(123,110,246,.3);border-radius:var(--rs);padding:12px;margin-bottom:10px">
+    <div class="fgrp" style="margin-bottom:8px"><label class="flbl" style="margin-bottom:4px">内容</label><input class="inp" id="sched-text" type="text" placeholder="例：セキュリティ分野を重点的に"></div>
+    <div class="fgrp" style="margin-bottom:10px"><label class="flbl" style="margin-bottom:4px">日付（任意）</label><input class="inp" id="sched-date" type="date"></div>
+    <button class="btn btnp" style="width:100%" onclick="submitScheduleItem()">追加する</button>
+  </div>`:''}
+  ${rScheduleList(aiP.schedule||[],'ai')}
+</div>`;
+}
+
+function genAIPlan(){
+  if(!S.data.examDate){alert('先に「自分の計画」タブで試験日を設定してください');S.planTab='user';render();return;}
+  const a=avg();
+  const days=daysUntilExam()||60;
+  const weakFields=FIELDS.filter(f=>fp(f)<80).sort((a,b)=>fp(a)-fp(b));
+  const scores=S.data.scores;
+
+  // Generate plan locally based on stats (no API needed)
+  const baseQ = days>60?10:days>30?15:days>14?20:25;
+  const baseC = days>60?15:days>30?20:days>14?25:30;
+  const dailyQ = Math.min(50, baseQ + (a<60?10:a<80?5:0));
+  const dailyC = Math.min(60, baseC + (a<60?10:a<80?5:0));
+
+  const advice = (() => {
+    const parts=[];
+    if(days<=7) parts.push(`試験まで${days}日！今すぐ間違えた問題の総復習を。`);
+    else if(days<=30) parts.push(`試験まで${days}日。ラストスパートです！`);
+    else parts.push(`試験まで${days}日あります。着実に進めましょう。`);
+    if(a<60) parts.push(`全体的な正答率が${a}%と低め。基礎固めを優先してください。`);
+    else if(a<80) parts.push(`正答率${a}%。弱点分野の底上げが合格への近道です。`);
+    else parts.push(`正答率${a}%と好調！苦手を潰して合格ラインを安定させましょう。`);
+    if(weakFields.length) parts.push(`特に${weakFields.slice(0,2).join('・')}を重点的に学習してください。`);
+    return parts.join(' ');
+  })();
+
+  // Generate schedule items based on days remaining
+  const schedule=[];
+  if(days>0){
+    const phases=[];
+    if(days>60){ phases.push({text:'基礎固め：全分野ランダム出題で弱点を洗い出す',date:'〜'+days+'日前まで'}); }
+    if(days>30){ phases.push({text:'重点学習：'+( weakFields.slice(0,3).join('・')||'弱点分野')+'を集中練習',date:'〜30日前まで'}); }
+    if(days>14){ phases.push({text:'過去問演習：年度別問題で本番形式に慣れる',date:'〜14日前まで'}); }
+    if(days>7){ phases.push({text:'総復習：間違えた問題をすべて解き直す',date:'〜7日前まで'}); }
+    phases.push({text:'最終確認：フラッシュカードで重要語句を確認',date:'前日'});
+    phases.forEach(p=>schedule.push({...p,done:false}));
+  }
+
+  S.data.aiPlan={
+    dailyQ, dailyCards:dailyC,
+    advice, focusFields:weakFields.slice(0,3),
+    schedule, generatedAt:new Date().toLocaleDateString('ja')
+  };
+  save();
+  render();
+}
+
+function render(){
+  const R=$('ROOT');if(!R)return;
+  if(S.view==='auth'){R.innerHTML=rAuth();return}
+  R.innerHTML=rApp();
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w);
+    if(S.tab==='dict'){
+      renderDictList();
+      const inp=document.getElementById('dict-search');
+      if(inp){
+        inp.value=S.dictSearch;
+        const cb=document.getElementById('dict-clear');
+        if(cb) cb.style.display=S.dictSearch?'block':'none';
+      }
+    }
+  });
+}
+
+function rAuth(){
+  const L=S.aMode==='login';
+  return `<div class="auth-wrap pe">
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="font-size:42px;margin-bottom:10px">📚</div>
+    <div style="font-size:22px;font-weight:700">基本情報 学習</div>
+    <div style="font-size:12px;color:var(--t3);margin-top:4px">問題演習 + 暗記カードで合格へ</div>
+  </div>
+  <div style="background:var(--bg2);border:.5px solid var(--bd2);border-radius:var(--r);padding:20px">
+    <div class="seg" style="margin-bottom:18px">
+      <button class="sgb ${L?'on':''}" onclick="S.aMode='login';S.aErr='';S.aOk='';render()">ログイン</button>
+      <button class="sgb ${!L?'on':''}" onclick="S.aMode='register';S.aErr='';S.aOk='';render()">新規登録</button>
+    </div>
+    <div class="fgrp"><label class="flbl">ニックネーム</label><input class="inp" id="an" type="text" placeholder="例: taro123" maxlength="12" autocomplete="username"></div>
+    <div class="fgrp"><label class="flbl">パスワード</label><input class="inp" id="ap" type="password" placeholder="4文字以上" autocomplete="${L?'current':'new'}-password"></div>
+    ${S.aErr?`<div class="errt">${S.aErr}</div>`:''}
+    ${S.aOk?`<div class="okt">${S.aOk}</div>`:''}
+    <button class="btn btnp btnf" style="margin-top:14px" onclick="${L?'sLogin()':'sReg()'}"> ${L?'ログイン':'アカウント作成'}</button>
+  </div>
+  <div style="text-align:center;margin-top:14px;font-size:11px;color:var(--t3)">データはこの端末に保存されます</div>
+</div>`;
+}
+function sReg(){S.aErr='';const e=doReg($('an').value.trim(),$('ap').value);if(e){S.aErr=e;render();return}S.aOk='登録完了！ログインしてください';S.aMode='login';render()}
+function sLogin(){
+  S.aErr='';
+  const r=doLogin($('an').value.trim(),$('ap').value);
+  if(typeof r==='string'){S.aErr=r;render();return}
+  S.user=r.user;S.data=r.data;S.view='app';
+  if(S.data.isNew){S.tutStep=0;}
+  render();
+}
+
+function rApp(){
+  return `<div class="hdr">
+  <div><div style="font-size:15px;font-weight:700">基本情報 学習</div></div>
+  <div class="user-chip" onclick="S.sUM=!S.sUM;render()">
+    <div class="user-av">${S.user.nick[0].toUpperCase()}</div>
+    <span>${S.user.nick}</span>
+    ${(S.data.streak||0)>1?`<span style="color:var(--am);font-size:11px">🔥${S.data.streak}</span>`:''}
+  </div>
+</div>
+<div class="scroll pe" id="MAIN">${rTab()}</div>
+<nav class="nav">
+  ${[['home','🏠','ホーム'],['quiz','📝','問題'],['cards','🃏','カード'],['dict','📖','辞書'],['plan','📅','計画'],['add','➕','追加']].map(([t,ic,lb])=>`<button class="nb ${S.tab===t?'on':''}" onclick="goTab('${t}')"><div class="ni" style="font-size:14px">${ic}</div><span style="font-size:9px">${lb}</span></button>`).join('')}
+</nav>
+${S.sUM?rUM():''}
+${S.tutStep!==null?rTut():''}
+<div style="position:fixed;bottom:62px;right:8px;z-index:4;pointer-events:none">
+  <span style="font-size:9px;color:var(--t3);font-family:var(--mono);opacity:.6;letter-spacing:.04em">β Ver.1.32</span>
+</div>`;
+}
+
+function rUM(){
+  const a=avg();
+  return `<div class="mbg" onclick="if(event.target===this){S.sUM=false;S.umTab='main';render()}">
+  <div class="msh">
+    ${S.umTab==='import'?rUMImport():S.umTab==='export'?rUMExport():rUMMain(a)}
+  </div></div>`;
+}
+
+function rUMMain(a){
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="width:42px;height:42px;border-radius:50%;background:var(--gl);border:1.5px solid var(--ac);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--ac)">${S.user.nick[0].toUpperCase()}</div>
+      <div><div style="font-size:16px;font-weight:700">${S.user.nick}</div><div style="font-size:12px;color:var(--t3)">平均 ${a}% · ${S.data.scores.length}回受験</div></div>
+    </div>
+    <div class="mets" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+      <div class="met"><div class="mv" style="font-size:18px;color:${pc(a)}">${a}%</div><div class="mlbl">平均</div></div>
+      <div class="met"><div class="mv" style="font-size:18px">${S.data.cards.length}</div><div class="mlbl">カード</div></div>
+      <div class="met"><div class="mv" style="font-size:18px;color:var(--am)">${S.data.streak||0}</div><div class="mlbl">連続日</div></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px">データ引き継ぎ</div>
+    <div style="display:flex;gap:7px;margin-bottom:12px">
+      <button class="btn" style="flex:1;font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px" onclick="S.umTab='export';render()">📤 エクスポート</button>
+      <button class="btn" style="flex:1;font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px" onclick="S.umTab='import';render()">📥 インポート</button>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px">その他</div>
+    <button class="btn btnf" style="margin-bottom:7px;display:flex;align-items:center;gap:10px;text-align:left" onclick="S.sUM=false;S.umTab='main';S.tutStep=0;render()">
+      <span style="font-size:17px">📖</span>
+      <div><div style="font-size:13px;font-weight:700;color:var(--t)">チュートリアルを再表示</div><div style="font-size:11px;color:var(--t3);margin-top:1px">使い方をもう一度確認する</div></div>
+    </button>
+    <button class="btn btnd btnf" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;text-align:left" onclick="deleteAccount()">
+      <span style="font-size:17px">🗑️</span>
+      <div><div style="font-size:13px;font-weight:700">アカウントを削除</div><div style="font-size:11px;color:var(--t3);margin-top:1px">すべてのデータが完全に消去されます</div></div>
+    </button>
+
+    <div style="display:flex;gap:7px">
+      <button class="btn btnd" style="flex:1" onclick="S.user=null;S.data=null;S.view='auth';S.sUM=false;S.umTab='main';render()">ログアウト</button>
+      <button class="btn" style="flex:1" onclick="S.sUM=false;S.umTab='main';render()">閉じる</button>
+    </div>`;
+}
+
+function deleteAccount(){
+  if(!confirm('本当にアカウントを削除しますか？\nスコア・自作問題・カード・辞書など\nすべてのデータが完全に消去されます。\n\nこの操作は取り消せません。'))return;
+  const nick = S.user.nick;
+  localStorage.removeItem('ki_u_'+nick.toLowerCase());
+  localStorage.removeItem('ki_d_'+nick.toLowerCase());
+  S.user=null; S.data=null; S.view='auth'; S.sUM=false; S.umTab='main';
+  render();
+  alert('アカウントを削除しました。');
+}
+
+function rUMExport(){
+  const payload = JSON.stringify({_v:1,nick:S.user.nick,data:S.data});
+  return `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <button class="btn" style="padding:5px 10px;font-size:12px" onclick="S.umTab='main';render()">← 戻る</button>
+      <div style="font-size:15px;font-weight:700">📤 エクスポート</div>
+    </div>
+    <div style="font-size:12px;color:var(--t2);line-height:1.65;margin-bottom:10px">
+      下のテキストを全部コピーして、引き継ぎ先でインポートしてください。<br>
+      <span style="color:var(--t3)">自作問題・カード・辞書・成績がすべて含まれます。</span>
+    </div>
+    <textarea id="export-txt" readonly onclick="this.select()" style="width:100%;height:150px;padding:10px;border-radius:var(--rs);border:.5px solid var(--bd2);background:var(--bg3);color:var(--t2);font-size:11px;font-family:var(--mono);resize:none;line-height:1.5;outline:none">${payload}</textarea>
+    <button class="btn btnp btnf" style="margin-top:8px" onclick="copyExport()">📋 コピーする</button>
+    <div id="copy-ok" style="display:none;text-align:center;font-size:12px;color:var(--gn);margin-top:8px">✓ コピーしました！</div>`;
+}
+
+function rUMImport(){
+  return `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <button class="btn" style="padding:5px 10px;font-size:12px" onclick="S.umTab='main';render()">← 戻る</button>
+      <div style="font-size:15px;font-weight:700">📥 インポート</div>
+    </div>
+    <div style="font-size:12px;color:var(--t2);line-height:1.65;margin-bottom:10px">
+      エクスポートしたテキストをそのまま貼り付けてください。<br>
+      <span style="color:var(--rd);font-size:11px">⚠ 現在のデータは上書きされます</span>
+    </div>
+    <textarea id="import-txt" placeholder="ここにエクスポートテキストを貼り付け..." style="width:100%;height:150px;padding:10px;border-radius:var(--rs);border:.5px solid var(--bd2);background:var(--bg3);color:var(--t);font-size:11px;font-family:var(--mono);resize:none;line-height:1.5;outline:none"></textarea>
+    <button class="btn btnp btnf" style="margin-top:8px" onclick="doImport()">📥 インポート実行</button>
+    <div id="import-err" style="display:none;text-align:center;font-size:12px;color:var(--rd);margin-top:8px"></div>`;
+}
+
+function copyExport(){
+  const el=document.getElementById('export-txt');
+  if(!el)return;
+  el.select();
+  const ok=document.getElementById('copy-ok');
+  navigator.clipboard.writeText(el.value)
+    .catch(()=>{ try{document.execCommand('copy')}catch(e){} })
+    .finally(()=>{ if(ok){ok.style.display='block';setTimeout(()=>{ok.style.display='none'},2500)} });
+}
+
+function doImport(){
+  const el=document.getElementById('import-txt');
+  if(!el)return;
+  const raw=el.value.replace(/\s/g,'').trim();
+  if(!raw){showImportErr('テキストを貼り付けてください');return}
+  let parsed;
+  try{parsed=JSON.parse(raw)}catch(e){showImportErr('形式が正しくありません。エクスポートテキストをそのまま貼り付けてください');return}
+  if(!parsed._v||!parsed.data){showImportErr('データが壊れているか古い形式です');return}
+  if(!confirm('「'+parsed.nick+'」のデータをインポートします。現在のデータは上書きされます。よろしいですか？'))return;
+  S.data=parsed.data;
+  save();
+  S.sUM=false;S.umTab='main';
+  render();
+  alert('インポート完了！データを引き継ぎました。');
+}
+
+function showImportErr(msg){
+  const el=document.getElementById('import-err');
+  if(el){el.textContent=msg;el.style.display='block'}
+}
+
+function goTab(t){stopTimer();S.timerMode=false;S.tab=t;S.qMode=null;S.sYP=false;S.sFP=false;S.sUM=false;if(t==='cards'&&S.fcV==='study')S.fcV='decks';render()}
+
+function rTab(){
+  if(S.tab==='home')return rHome();
+  if(S.tab==='quiz')return rQuiz();
+  if(S.tab==='cards')return rCards();
+  if(S.tab==='history')return rHist();
+  if(S.tab==='dict')return rDict();
+  if(S.tab==='plan')return rPlan();
+  if(S.tab==='add')return rAdd();
+  return'';
+}
+
+// HOME
+function daysUntilExam(){
+  if(!S.data.examDate) return null;
+  const ex=new Date(S.data.examDate);
+  if(isNaN(ex.getTime())) return null;
+  const diff=ex-new Date();
+  return Math.ceil(diff/86400000);
+}
+function todayNormaBar(done,target,color){
+  const pct=target>0?Math.min(100,Math.round(done/target*100)):0;
+  const barColor=pct>=100?'var(--gn)':color;
+  return `<div style="margin-top:6px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+      <span style="color:var(--t2)">${done} / ${target}</span>
+      <span style="font-weight:700;color:${barColor}">${pct}%${pct>=100?' ✓':''}</span>
+    </div>
+    <div style="height:8px;background:var(--bg4);border-radius:4px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:${barColor};border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)"></div>
+    </div>
+  </div>`;
+}
+function rHome(){
+  const a=avg(),l=lsc(),sc=S.data.scores;
+  const delta=sc.length>=2?Math.round(sc.at(-1).score/sc.at(-1).total*100)-Math.round(sc.at(-2).score/sc.at(-2).total*100):0;
+  const w=wf(),wp=fp(w);
+  const days=daysUntilExam();
+  const plan=S.data.userPlan||{dailyQ:10,dailyCards:20};
+  const aiP=S.data.aiPlan;
+  const done=S.data.todayDone||{q:0,cards:0};
+  const normaQ = aiP ? aiP.dailyQ : plan.dailyQ;
+  const normaC = aiP ? aiP.dailyCards : plan.dailyCards;
+  const hasPlan = plan.dailyQ>0||plan.dailyCards>0||aiP;
+
+  return `
+${days!==null ? `<div style="background:${days<=7?'var(--rdb)':days<=30?'var(--amber-bg)':'var(--bg3)'};border:.5px solid ${days<=7?'rgba(248,113,113,.25)':days<=30?'rgba(251,191,36,.25)':'var(--bd)'};border-radius:var(--r);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px">
+  <div style="text-align:center;flex-shrink:0">
+    <div style="font-size:32px;font-weight:700;font-family:var(--mono);color:${days<=7?'var(--rd)':days<=30?'var(--am)':'var(--ac)'};line-height:1">${days<=0?'当日!':days}</div>
+    <div style="font-size:10px;color:var(--t3);margin-top:2px">${days<=0?'本番頑張れ！':'日後'}</div>
+  </div>
+  <div style="flex:1;min-width:0">
+    <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:2px">試験まで</div>
+    <div style="font-size:11px;color:var(--t3)">${S.data.examDate.replace(/-/g,'/')} 受験</div>
+    ${days<=0?'':`<div style="margin-top:4px;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,100-days/180*100))}%;background:${days<=7?'var(--rd)':days<=30?'var(--am)':'var(--ac)'};border-radius:2px"></div></div>`}
+  </div>
+  <button onclick="goTab('plan')" style="background:none;border:.5px solid var(--bd2);border-radius:var(--rs);padding:4px 10px;font-size:11px;color:var(--t3);cursor:pointer;flex-shrink:0">計画 ›</button>
+</div>` : `<div style="background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+  <div><div style="font-size:13px;font-weight:700;color:var(--t)">試験日を設定しよう</div><div style="font-size:11px;color:var(--t3);margin-top:2px">残り日数カウントダウンを表示します</div></div>
+  <button onclick="goTab('plan')" class="btn" style="font-size:12px;padding:5px 12px">設定 ›</button>
+</div>`}
+
+${hasPlan?`<div class="card" style="margin-bottom:10px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div class="ctitle" style="margin:0">📋 今日のノルマ</div>
+    <div style="font-size:10px;color:var(--t3)">${aiP?'AI計画':'自分の計画'}</div>
+  </div>
+  <div style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--t2);margin-bottom:2px">📝 問題演習</div>
+    ${todayNormaBar(done.q,normaQ,'var(--ac)')}
+  </div>
+  <div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:2px">🃏 フラッシュカード</div>
+    ${todayNormaBar(done.cards,normaC,'var(--tl)')}
+  </div>
+  ${done.q>=normaQ&&done.cards>=normaC?`<div style="margin-top:10px;padding:8px 12px;background:var(--gnb);border:.5px solid rgba(74,222,128,.3);border-radius:var(--rs);font-size:13px;color:var(--gn);text-align:center;font-weight:700">🎉 今日のノルマ達成！</div>`:''}
+</div>`:''}
+
+<div class="slbl">現在の成績</div>
+<div class="mets" style="grid-template-columns:repeat(3,1fr)">
+  <div class="met"><div class="mv" style="color:${pc(a)}">${a}%</div><div class="mlbl">平均正答率</div><div class="mdelta" style="color:${delta>=0?'var(--gn)':'var(--rd)'}">${delta>=0?'▲':'▼'}${Math.abs(delta)}%</div></div>
+  <div class="met"><div class="mv" style="color:${pc(l)}">${l}%</div><div class="mlbl">前回スコア</div></div>
+  <div class="met"><div class="mv">${sc.length}</div><div class="mlbl">受験回数</div></div>
+</div>
+<div class="card"><div class="ctitle">分野別 正答率</div>
+  ${FIELDS.map(f=>{const p=fp(f);return`<div class="brow"><div class="bhead"><span>${f}</span><span style="color:${pc(p)};font-family:var(--mono);font-weight:700">${p}%</span></div><div class="bbg"><div class="bfill" data-w="${p}%" style="width:0%;background:${pc(p)}"></div></div></div>`}).join('')}
+</div>
+${wp<80?`<div style="background:var(--rdb);border:.5px solid rgba(248,113,113,.2);border-radius:var(--r);padding:12px 14px;margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:var(--rd);letter-spacing:.06em;text-transform:uppercase">⚠ 弱点分野</div><div style="font-size:12px;color:var(--t2);margin-top:4px">${w}の正答率が${wp}%です。</div><button class="btn btnd" style="margin-top:8px;font-size:12px;padding:6px 13px" onclick="sqF('${w}')">この分野を練習</button></div>`:''}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;margin-bottom:8px">
+  <div class="slbl" style="margin:0">クイックスタート</div>
+  <button class="btn" style="font-size:11px;padding:4px 12px" onclick="S.tab='history';render()">📊 成績詳細</button>
+</div>
+<div class="qg">
+  <div class="qcard" onclick="sq('random')"><div class="qci" style="background:rgba(123,110,246,.15)">🎲</div><div class="qct">ランダム問題</div><div class="qcs">全分野から5問</div></div>
+  <div class="qcard" onclick="sq('wrong')"><div class="qci" style="background:rgba(248,113,113,.15)">❌</div><div class="qct">間違い問題</div><div class="qcs">${S.data.wIds.length}問</div></div>
+  <div class="qcard" onclick="openDeck('全カード')"><div class="qci" style="background:rgba(45,212,191,.15)">🃏</div><div class="qct">フラッシュカード</div><div class="qcs">${S.data.cards.length}枚</div></div>
+  <div class="qcard" onclick="sqF('${w}')"><div class="qci" style="background:rgba(251,191,36,.15)">📚</div><div class="qct">弱点特訓</div><div class="qcs">${w}</div></div>
+</div>`;
+}
+
+// QUIZ
+function rQuiz(){
+  if(S.qMode==='loading')return`<div style="padding:40px;text-align:center"><div class="dots" style="justify-content:center;margin-bottom:14px"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div style="font-size:13px;color:var(--t2)">AI が問題を生成中...</div></div>`;
+  if(S.qMode&&S.qIdx<S.qPool.length)return rQ();
+  if(S.qMode&&S.qIdx>=S.qPool.length)return rQR();
+  return rQS();
+}
+function rQS(){
+  const yrs=[...new Set(BQ.map(q=>q.year).filter(Boolean))].sort();
+  return `<div class="slbl">出題モード</div><div class="mlist">
+  <div class="mitem" onclick="sq('random')"><div class="mico" style="background:rgba(123,110,246,.15)">🎲</div><div class="mbody"><div class="mtt">ランダム出題</div><div class="mts">全分野から5問</div></div><div style="color:var(--t3);font-size:20px">›</div></div>
+  <div class="mitem" onclick="sq('wrong')"><div class="mico" style="background:rgba(248,113,113,.15)">❌</div><div class="mbody"><div class="mtt">間違えた問題</div><div class="mts">${S.data.wIds.length}問</div></div><div style="color:var(--t3);font-size:20px">›</div></div>
+  <div class="mitem" onclick="S.sYP=!S.sYP;S.sFP=false;render()"><div class="mico" style="background:rgba(251,191,36,.15)">📅</div><div class="mbody"><div class="mtt">年度別過去問</div><div class="mts">年度を選んで出題</div></div><div style="color:var(--t3);font-size:20px">${S.sYP?'⌄':'›'}</div></div>
+  ${S.sYP?`<div class="spanel"><div class="pills">${yrs.map(y=>`<button class="pill" onclick="sqY(${y})">${y}年度</button>`).join('')}</div></div>`:''}
+  <div class="mitem" onclick="S.sFP=!S.sFP;S.sYP=false;render()"><div class="mico" style="background:rgba(74,222,128,.15)">📚</div><div class="mbody"><div class="mtt">分野別出題</div><div class="mts">分野を選んで集中練習</div></div><div style="color:var(--t3);font-size:20px">${S.sFP?'⌄':'›'}</div></div>
+  ${S.sFP?`<div class="spanel"><div class="pills">${FIELDS.map(f=>`<button class="pill" onclick="sqF('${f}')">${f}</button>`).join('')}</div></div>`:''}
+  <div class="mitem" onclick="sq('ai')"><div class="mico" style="background:rgba(96,165,250,.15)">✨</div><div class="mbody"><div class="mtt">AI生成問題</div><div class="mts">類題を生成して出題</div></div><div style="color:var(--t3);font-size:20px">›</div></div>
+  ${S.data.uQ.length?`<div class="mitem" onclick="sq('user')"><div class="mico" style="background:rgba(45,212,191,.15)">✏️</div><div class="mbody"><div class="mtt">自作問題</div><div class="mts">${S.data.uQ.length}問</div></div><div style="color:var(--t3);font-size:20px">›</div></div>`:''}
+  <div class="mitem" onclick="S.showTimerPanel=!S.showTimerPanel;render()" style="border:.5px solid rgba(251,191,36,.3);background:rgba(251,191,36,.05)">
+    <div class="mico" style="background:rgba(251,191,36,.15)">⏱</div>
+    <div class="mbody">
+      <div class="mtt" style="color:var(--am)">タイムアタック</div>
+      <div class="mts">制限時間付き · 現在 ${S.timerSec}秒/問</div>
+    </div>
+    <div style="color:var(--am);font-size:20px">${S.showTimerPanel?'⌄':'›'}</div>
+  </div>
+  ${S.showTimerPanel?`<div class="spanel" style="border:.5px solid rgba(251,191,36,.25)">
+    <div style="font-size:12px;color:var(--t2);margin-bottom:10px">1問あたりの制限時間を選択</div>
+    <div class="pills" style="margin-bottom:12px">
+      ${[10,20,30,60].map(s=>`<button class="pill ${S.timerSec===s?'on':''}" onclick="S.timerSec=${s};render()">${s}秒</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;font-size:13px" onclick="S.showTimerPanel=false;sq('random');startTimer()">🎲 ランダムで開始</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      ${[['wrong','❌ 間違い問題'],['ai','✨ AI生成']].map(([m,l])=>`<button class="btn" style="flex:1;font-size:12px" onclick="S.showTimerPanel=false;sq('${m}');startTimer()">${l}</button>`).join('')}
+    </div>
+  </div>`:''}
+</div>`;
+}
+function rQ(){
+  const q=S.qPool[S.qIdx],p=S.qIdx/S.qPool.length*100;
+  const timerPct = S.timerMode ? (S.timerLeft/S.timerSec*100) : 0;
+  const timerColor = S.timerLeft<=5?'var(--rd)':S.timerLeft<=10?'var(--am)':'var(--tl)';
+  return `<div class="qmeta">
+  <span style="font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.05em">${S.qLabel}${S.timerMode?' ⏱':''}</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    ${S.timerMode?`<div id="TIMER-DISP" style="font-size:14px;font-weight:700;font-family:var(--mono);color:${timerColor};min-width:32px;text-align:right">${S.timerLeft}s</div>`:''}
+    <span class="qcnt">${S.qIdx+1}/${S.qPool.length}</span>
+  </div>
+</div>
+<div class="pbar"><div class="pfill" style="width:${p}%"></div></div>
+${S.timerMode?`<div style="height:4px;background:var(--bg4);border-radius:2px;margin-bottom:12px;overflow:hidden">
+  <div id="TIMER-BAR" style="height:100%;border-radius:2px;transition:width .9s linear,background .3s;width:${timerPct}%;background:${timerColor}"></div>
+</div>`:''}
+<div class="card">
+  <div style="font-size:11px;color:var(--t3);margin-bottom:8px">${q.field}${q.year?' · '+q.year+'年度':''}</div>
+  <div class="qtxt">${q.q}</div>
+  <div class="chs">${q.choices.map((c,i)=>`<button class="ch" id="c${i}" onclick="ansQ(${i})">${al(i)}. ${c}</button>`).join('')}</div>
+  <div id="EXP" style="display:none"></div>
+  <div id="NXT" style="display:none" class="arow"><button class="btn btnp" style="flex:1" onclick="nxQ()">次の問題 →</button></div>
+</div>`;
+}
+function ansQ(i){
+  if(S.qAns)return;S.qAns=true;
+  stopTimer();
+  const q=S.qPool[S.qIdx],ok=i===q.ans;
+  S.qRes.push({q,correct:ok});
+  const w=S.data.wIds;
+  if(!ok&&!w.includes(q.id))w.push(q.id);
+  if(ok)S.data.wIds=w.filter(x=>x!==q.id);
+  document.querySelectorAll('.ch').forEach((el,idx)=>{el.disabled=true;if(idx===q.ans)el.classList.add('bok');else if(idx===i&&!ok)el.classList.add('bng')});
+  const e=$('EXP');
+  e.innerHTML=`<div class="expbox">
+    <div style="font-weight:700;margin-bottom:5px;color:${ok?'var(--gn)':'var(--rd)'}">${ok?'✓ 正解！':'✗ 不正解'}</div>
+    ${q.exp}
+  </div>
+  <div id="TERMS" style="margin-top:8px">
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--rs);cursor:pointer" onclick="loadTerms()">
+      <span style="font-size:16px">✨</span>
+      <span style="font-size:13px;color:var(--t2)">選択肢・重要語句の意味を見る</span>
+      <span style="font-size:12px;color:var(--t3);margin-left:auto">AI</span>
+    </div>
+  </div>`;
+  e.style.display='block';$('NXT').style.display='flex';
+  // store current question for terms lookup
+  window._currentTermQ = q;
+}
+
+// ── IT用語辞書（問題・選択肢から自動マッチング） ──
+const DICT = [
+  {w:'CPU',d:'Central Processing Unit。コンピュータの演算・制御を行う中枢装置。クロック周波数が高いほど処理が速い。'},
+  {w:'RAM',d:'Random Access Memory。電源を切ると消える揮発性メモリ。プログラム実行中のデータを一時保存する。'},
+  {w:'ROM',d:'Read Only Memory。電源を切っても消えない不揮発性メモリ。ファームウェアなどを格納する。'},
+  {w:'OS',d:'Operating System。ハードウェアを管理しアプリに共通機能を提供するソフトウェア。Windows・macOS・Linux等。'},
+  {w:'API',d:'Application Programming Interface。ソフトウェア同士が機能を共有するための仕様・インターフェース。'},
+  {w:'IP',d:'Internet Protocol。ネットワーク上の機器にIPアドレスを割り当て、パケットを宛先へ届けるプロトコル。'},
+  {w:'IPアドレス',d:'ネットワーク上の機器を一意に識別する番号。IPv4は32ビット（例：192.168.0.1）、IPv6は128ビット。'},
+  {w:'TCP',d:'Transmission Control Protocol。信頼性のある通信を保証するトランスポート層プロトコル。接続確立・再送制御を行う。'},
+  {w:'UDP',d:'User Datagram Protocol。信頼性より速度を優先するトランスポート層プロトコル。動画配信やDNSで使われる。'},
+  {w:'HTTP',d:'HyperText Transfer Protocol。Webブラウザとサーバ間でHTMLなどを転送するプロトコル。ポート番号は80。'},
+  {w:'HTTPS',d:'HTTP over TLS。HTTPをTLSで暗号化した安全なWebプロトコル。ポート番号は443。'},
+  {w:'TLS',d:'Transport Layer Security。通信を暗号化するプロトコル。HTTPSやメールの暗号化に使用される。'},
+  {w:'SSL',d:'Secure Sockets Layer。TLSの前身となった暗号化プロトコル。現在は脆弱性のためTLSに移行済み。'},
+  {w:'SSH',d:'Secure Shell。ネットワーク越しに安全にサーバを遠隔操作するプロトコル。ポート番号は22。'},
+  {w:'FTP',d:'File Transfer Protocol。ファイルを転送するためのプロトコル。暗号化なしのため現在はSFTPが推奨される。'},
+  {w:'SMTP',d:'Simple Mail Transfer Protocol。メールを送信するためのプロトコル。ポート番号は25（または587）。'},
+  {w:'DNS',d:'Domain Name System。ドメイン名（例：google.com）をIPアドレスに変換する仕組み。インターネットの電話帳。'},
+  {w:'DHCP',d:'Dynamic Host Configuration Protocol。ネットワーク機器にIPアドレスを自動的に割り当てるプロトコル。'},
+  {w:'NAT',d:'Network Address Translation。プライベートIPアドレスとグローバルIPアドレスを相互変換する技術。'},
+  {w:'VPN',d:'Virtual Private Network。公衆回線を使って仮想的なプライベートネットワークを構築する技術。'},
+  {w:'OSI参照モデル',d:'ネットワーク通信を7層に分けたモデル。物理・データリンク・ネットワーク・トランスポート・セッション・プレゼンテーション・アプリケーション層。'},
+  {w:'トランスポート層',d:'OSI参照モデルの第4層。エンドツーエンドの通信を管理する。TCP・UDPが動作する。'},
+  {w:'ネットワーク層',d:'OSI参照モデルの第3層。IPアドレスを使ったルーティングを担当する。IPが動作する。'},
+  {w:'データリンク層',d:'OSI参照モデルの第2層。MACアドレスを使った同一ネットワーク内の通信を担当する。'},
+  {w:'クラスA',d:'IPアドレスの分類。第1オクテットが0〜127の範囲。大規模ネットワーク向けで最大1677万台のホストを収容できる。'},
+  {w:'クラスB',d:'IPアドレスの分類。第1オクテットが128〜191の範囲。中規模ネットワーク向けで最大6万台のホストを収容できる。'},
+  {w:'クラスC',d:'IPアドレスの分類。第1オクテットが192〜223の範囲。小規模ネットワーク向けで最大254台のホストを収容できる。'},
+  {w:'SQL',d:'Structured Query Language。リレーショナルDBを操作する言語。SELECT・INSERT・UPDATE・DELETE等の命令がある。'},
+  {w:'SQL インジェクション',d:'SQLインジェクション。Webアプリの入力フォームに不正なSQL文を入力してDBを不正操作する攻撃手法。'},
+  {w:'SQLインジェクション',d:'Webアプリの入力フォームに不正なSQL文を注入してDBを不正操作するサイバー攻撃。プレースホルダで対策する。'},
+  {w:'プレースホルダ',d:'SQLのバインド変数。SQL文の構造を固定し、入力値を別途渡すことでSQLインジェクションを防ぐ。'},
+  {w:'正規化',d:'データの冗長性を排除し整合性を保つDB設計手法。第1〜第3正規形があり、更新異常を防ぐことが目的。'},
+  {w:'DBMS',d:'Database Management System。データベースを管理するソフトウェア。Oracle・MySQL・PostgreSQL等がある。'},
+  {w:'リレーショナルDB',d:'データを表（テーブル）の形式で管理するデータベース。SQL で操作でき、テーブル間をキーで結合できる。'},
+  {w:'主キー',d:'テーブル内の各行を一意に識別するための列（カラム）。重複・NULLは許可されない。'},
+  {w:'外部キー',d:'他のテーブルの主キーを参照する列。テーブル間のリレーションシップを定義し参照整合性を保つ。'},
+  {w:'公開鍵暗号方式',d:'暗号化に公開鍵、復号に秘密鍵を使う方式。鍵を秘密に配送する必要がなく鍵配送問題を解決できる。RSAが代表例。'},
+  {w:'共通鍵暗号方式',d:'暗号化と復号に同じ鍵を使う方式。処理が速いが鍵を安全に配送する必要がある。AES・DESが代表例。'},
+  {w:'鍵配送問題',d:'共通鍵暗号で暗号化に使う鍵を安全に相手に渡す方法がないという問題。公開鍵暗号方式で解決できる。'},
+  {w:'デジタル署名',d:'公開鍵暗号を使って送信者の本人確認とデータ改ざん検知を行う技術。秘密鍵で署名し公開鍵で検証する。'},
+  {w:'ハッシュ',d:'データを固定長の値に変換する一方向関数。同じ入力は常に同じ値になり、改ざん検知に使われる。'},
+  {w:'ファイアウォール',d:'ネットワーク境界で通信を監視・フィルタリングするセキュリティ機能。不正アクセスや攻撃を遮断する。'},
+  {w:'フィッシング',d:'正規のウェブサイトや組織を装った偽サイト・偽メールで個人情報やパスワードを詐取するサイバー攻撃。'},
+  {w:'マルウェア',d:'Malicious Software。コンピュータに害を与える悪意のあるソフトウェアの総称。ウイルス・ランサムウェア等を含む。'},
+  {w:'ランサムウェア',d:'ファイルを暗号化してアクセス不能にし、身代金を要求するマルウェア。バックアップが有効な対策。'},
+  {w:'DoS攻撃',d:'Denial of Service攻撃。大量のリクエストを送りつけてサーバを機能不全にする攻撃。'},
+  {w:'XSS',d:'クロスサイトスクリプティング。Webページに悪意のあるスクリプトを埋め込み、閲覧者のブラウザ上で実行させる攻撃。'},
+  {w:'バブルソート',d:'隣接する要素を比較・交換して整列するアルゴリズム。実装が簡単だが計算量はO(n²)で効率は低い。'},
+  {w:'クイックソート',d:'基準値（ピボット）を選び、それより小さい・大きいグループに分割して再帰的に整列するアルゴリズム。平均O(n log n)。'},
+  {w:'マージソート',d:'データを分割して再帰的に整列し、最後に結合するアルゴリズム。常にO(n log n)だが追加メモリが必要。'},
+  {w:'二分探索',d:'整列済みのデータを半分ずつ絞り込んで目的の値を探すアルゴリズム。計算量はO(log n)で高速。'},
+  {w:'線形探索',d:'先頭から順番に1つずつ目的の値を探すアルゴリズム。計算量はO(n)でシンプルだが大量データには非効率。'},
+  {w:'O(n²)',d:'計算量のオーダー記法。データ数nの2乗に比例して処理時間が増加する。バブルソート・選択ソート等が該当。'},
+  {w:'O(n log n)',d:'計算量のオーダー記法。nとlog nの積に比例して処理時間が増加する。クイックソート・マージソート等が該当。'},
+  {w:'O(log n)',d:'計算量のオーダー記法。データ数nの対数に比例して処理時間が増加する。二分探索・平衡二分木等が該当。'},
+  {w:'スタック',d:'LIFO（後入れ先出し）のデータ構造。push（積む）とpop（取り出す）で操作。関数の呼び出し管理に使用される。'},
+  {w:'キュー',d:'FIFO（先入れ先出し）のデータ構造。enqueue（追加）とdequeue（取り出し）で操作。タスクの待ち行列等に使用。'},
+  {w:'LIFO',d:'Last In First Out。最後に入れたものを最初に取り出すデータ構造の性質。スタックがこの性質を持つ。'},
+  {w:'FIFO',d:'First In First Out。最初に入れたものを最初に取り出すデータ構造の性質。キューがこの性質を持つ。'},
+  {w:'再帰',d:'関数が自分自身を呼び出す処理。スタックを使って実装され、階乗計算・ツリー探索等に用いられる。'},
+  {w:'ウォーターフォール',d:'開発工程を順番に進める手法。要件定義→設計→実装→テスト→運用の順で、原則前工程に戻らない。'},
+  {w:'アジャイル',d:'短いサイクル（スプリント）を反復する開発手法。変化に柔軟に対応でき、スクラムが代表的な手法。'},
+  {w:'スクラム',d:'アジャイル開発のフレームワーク。スプリントを繰り返しながら機能を段階的に完成させる。'},
+  {w:'プロトタイプ',d:'試作品を作って要件を確認しながら開発を進める手法。早期に問題点を発見でき、要件の明確化に有効。'},
+  {w:'デバッグ',d:'プログラムのバグ（誤り）を見つけて修正する作業。ブレークポイントやログ出力を使って原因を特定する。'},
+  {w:'リスク',d:'プロジェクト目標に影響を与える不確かな事象または状態。PMBOKではリスクは発生前の不確実な事象と定義される。'},
+  {w:'WBS',d:'Work Breakdown Structure。プロジェクトの作業を階層的に分解した図。タスクの洗い出しと管理に使う。'},
+  {w:'ガントチャート',d:'プロジェクトのスケジュールを横棒グラフで表した図。作業の期間・進捗・依存関係を視覚的に確認できる。'},
+  {w:'補数',d:'ある数と足すと桁上がりが起きる数。コンピュータでは2の補数を使って負の数を表現する。'},
+  {w:'2の補数',d:'負の数を表現するための方法。ビット反転して1を加えた値。8ビットでは-128〜127を表現できる。'},
+  {w:'16進数',d:'0〜9とA〜Fの16種類の数字を使う記数法。1桁で4ビットを表現でき、コンピュータの値を短く書ける。'},
+  {w:'2進数',d:'0と1の2種類の数字を使う記数法。コンピュータ内部はすべて2進数で処理される。'},
+  {w:'クラウドコンピューティング',d:'インターネット経由でコンピュータリソース（サーバ・ストレージ・ソフトウェア等）を提供するサービス形態。'},
+  {w:'仮想化',d:'1台の物理マシン上で複数の仮想マシンを動かす技術。リソースを効率的に使え、サーバ統合に活用される。'},
+  {w:'コンテナ',d:'アプリとその実行環境をまとめてパッケージ化する技術。Dockerが代表的で、仮想マシンより軽量に動作する。'},
+];
+
+function lookupTerms(q){
+  const haystack = [q.q, ...q.choices].join(' ');
+  const found = [];
+  const allDict = [...DICT, ...(S.data?.userDict||[]).map(e=>({w:e.w,d:e.d}))];
+  for(const entry of allDict){
+    if(found.length >= 5) break;
+    if(haystack.includes(entry.w) && !found.find(f=>f.w===entry.w)){
+      found.push(entry);
+    }
+  }
+  return found;
+}
+
+function loadTerms(){
+  const q = window._currentTermQ;
+  if(!q) return;
+  const termsDiv = $('TERMS');
+  if(!termsDiv) return;
+
+  const terms = lookupTerms(q);
+
+  if(!terms.length){
+    termsDiv.innerHTML = `<div style="padding:10px 13px;background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--rs);font-size:12px;color:var(--t3)">この問題に対応する語句は辞書に見つかりませんでした</div>`;
+    return;
+  }
+
+  termsDiv.innerHTML = `<div style="border:.5px solid var(--bd2);border-radius:var(--rs);overflow:hidden">
+    <div style="padding:8px 13px;background:var(--bg3);border-bottom:.5px solid var(--bd);display:flex;align-items:center;gap:6px">
+      <span style="font-size:13px">📖</span>
+      <span style="font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase">重要語句の解説</span>
+      <span style="font-size:10px;color:var(--t3);margin-left:auto">${terms.length}件</span>
+    </div>
+    ${terms.map((t,idx)=>`<div style="padding:10px 13px;${idx<terms.length-1?'border-bottom:.5px solid var(--bd);':''}">
+      <div style="font-size:13px;font-weight:700;color:var(--t);margin-bottom:3px">${t.w}</div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.65">${t.d}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function nxQ(){S.qIdx++;S.qAns=false;window._currentTermQ=null;render();if(S.timerMode&&S.qMode&&S.qIdx<S.qPool.length)startTimer();}
+function rQR(){
+  stopTimer();
+  const c=S.qRes.filter(r=>r.correct).length,t=S.qRes.length,p=Math.round(c/t*100);
+  const timeUpCount=S.qRes.filter(r=>r.timeUp).length;
+  const lm={random:'ランダム',wrong:'間違い問題',ai:'AI生成',user:'自作問題'};
+  const lb=(S.timerMode?'⏱ ':'')+(lm[S.qMode]||(S.qMode==='year'?`${S.yF}年度`:`分野:${S.fF}`));
+  S.timerMode=false;
+  S.data.scores.push({date:ds(),score:c,total:t,mode:lb});
+  if(!S.data.todayDone)S.data.todayDone={q:0,cards:0};
+  S.data.todayDone.q=(S.data.todayDone.q||0)+t;
+  save();
+  const msg=p>=80?'素晴らしい！🎉':p>=60?'もう少し！復習しよう':'苦手分野を重点的に復習しましょう';
+  return `<div class="card rhero"><div style="font-size:10px;color:var(--t3);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:700">結果</div>
+<div class="rpct" style="color:${pc(p)}">${p}%</div><div style="font-size:14px;color:var(--t2);margin-top:6px">${c} / ${t} 問正解</div>${timeUpCount>0?`<div style="font-size:12px;color:var(--rd);margin-top:4px">⏰ 時間切れ ${timeUpCount}問</div>`:''}<div style="font-size:12px;color:var(--t3);margin-top:6px">${msg}</div></div>
+<div class="card"><div class="ctitle">振り返り</div>
+${S.qRes.map(r=>`<div style="display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:.5px solid var(--bd)"><div style="font-size:15px;flex-shrink:0;margin-top:1px">${r.correct?'✅':'❌'}</div><div><div style="font-size:12px;color:var(--t2);line-height:1.5">${r.q.q.slice(0,50)}${r.q.q.length>50?'...':''}</div>${!r.correct?`<div style="font-size:11px;color:var(--t3);margin-top:2px">正解：${al(r.q.ans)}. ${r.q.choices[r.q.ans]}</div>`:''}</div></div>`).join('')}
+</div>
+<div class="arow"><button class="btn btnp" style="flex:1" onclick="rtQ()">もう一度</button><button class="btn" style="flex:1" onclick="goTab('home')">ホームへ</button></div>`;
+}
+function rtQ(){const m=S.qMode,y=S.yF,f=S.fF;S.qMode=null;if(m==='year')sqY(y);else if(m==='field')sqF(f);else sq(m)}
+function sq(mode){
+  let pool=[];
+  if(mode==='random')pool=[...BQ].sort(()=>Math.random()-.5).slice(0,5);
+  else if(mode==='wrong')pool=BQ.filter(q=>S.data.wIds.includes(q.id));
+  else if(mode==='ai'){S.qMode='loading';S.tab='quiz';render();setTimeout(()=>{S.qMode='ai';S.qLabel='AI生成';S.qPool=[...AIQ].sort(()=>Math.random()-.5);S.qIdx=0;S.qAns=false;S.qRes=[];render()},1600);return}
+  else if(mode==='user')pool=[...S.data.uQ];
+  if(!pool.length){alert('出題できる問題がありません');return}
+  const lb={random:'ランダム',wrong:'間違い問題',user:'自作問題'};
+  S.qMode=mode;S.qLabel=lb[mode]||mode;S.qPool=pool;S.qIdx=0;S.qAns=false;S.qRes=[];S.tab='quiz';render();
+  // timer started separately if timerMode
+}
+function sqY(y){const p=BQ.filter(q=>q.year===y);if(!p.length){alert(y+'年度の問題がありません');return}S.yF=y;S.qMode='year';S.qLabel=y+'年度過去問';S.qPool=p;S.qIdx=0;S.qAns=false;S.qRes=[];S.tab='quiz';S.sYP=false;render()}
+function sqF(f){const p=BQ.filter(q=>q.field===f);if(!p.length){alert(f+'の問題がありません');return}S.fF=f;S.qMode='field';S.qLabel='分野:'+f;S.qPool=p;S.qIdx=0;S.qAns=false;S.qRes=[];S.tab='quiz';S.sFP=false;render()}
+
+// FLASHCARDS
+function gDeck(n){return n==='全カード'?[...S.data.cards]:S.data.cards.filter(c=>c.cat===n)}
+function openDeck(n){
+  const d=gDeck(n);if(!d.length){alert('このカテゴリにカードがありません');return}
+  S.fcV='study';S.fcDN=n;S.fcDeck=d;S.fcI=0;S.fcFlip=false;S.fcK=[];S.fcG=[];S.fcRe=false;S.tab='cards';render();
+}
+function openRetry(){
+  const ag=S.data.cards.filter(c=>S.fcG.includes(c.id));
+  S.fcDeck=ag;S.fcI=0;S.fcFlip=false;S.fcK=[];S.fcG=[];S.fcRe=true;S.fcV='study';render();
+}
+function rCards(){if(S.fcV==='study')return rFCS();if(S.fcV==='done')return rFCD();return rFCL()}
+function rFCL(){
+  const cats=[...new Set(S.data.cards.map(c=>c.cat))];
+  const ents=[{n:'全カード',ic:'🃏',co:'var(--ac)'},...cats.map(c=>({n:c,ic:ci(c),co:cc(c)}))];
+  return `<div class="slbl">デッキを選んで学習（フラッシュカード）</div>
+<div class="dkg">
+  ${ents.map(e=>{const d=gDeck(e.n);return`<div class="dkc" onclick="openDeck('${e.n}')"><div class="dkac" style="background:${e.co}"></div><div style="font-size:24px;margin-bottom:8px">${e.ic}</div><div style="font-size:13px;font-weight:700;color:var(--t)">${e.n}</div><div style="font-size:11px;color:var(--t3);margin-top:3px">${d.length}枚</div></div>`}).join('')}
+</div>
+<div style="font-size:12px;color:var(--t3);text-align:center;margin-top:4px">「追加」タブからカードを増やせます</div>`;
+}
+function rFCS(){
+  const deck=S.fcDeck,total=deck.length;
+  if(S.fcI>=total){setTimeout(()=>{S.fcV='done';render()},0);return ld()}
+  const card=deck[S.fcI],p=S.fcI/total*100;
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+  <button class="btn" style="padding:6px 12px;font-size:12px" onclick="S.fcV='decks';render()">← 戻る</button>
+  <div style="flex:1;font-size:13px;font-weight:700;color:var(--t)">${S.fcDN}${S.fcRe?' (再挑戦)':''}</div>
+  <div class="qcnt">${S.fcI+1}/${total}</div>
+</div>
+<div class="pbar" style="margin-bottom:14px"><div class="pfill" style="width:${p}%"></div></div>
+<div class="fsc" onclick="S.fcFlip=!S.fcFlip;render()">
+  <div class="fw ${S.fcFlip?'flp':''}">
+    <div class="ff ffr"><div class="flbl2">おもて面 — 用語</div><div class="fterm">${card.term}</div><div class="fhint">タップして裏返す</div></div>
+    <div class="ff ffb"><div class="flbl2">うら面 — 意味・解説</div><div class="fdef">${card.def}</div></div>
+  </div>
+</div>
+${S.fcFlip
+  ?`<div class="jrow"><button class="jbtn jno" onclick="markFC(false)">✗ もう一度</button><button class="jbtn jye" onclick="markFC(true)">✓ 覚えた！</button></div>`
+  :`<div style="text-align:center;font-size:12px;color:var(--t3);margin-top:8px">カードをタップして裏返してみよう</div>`}
+<div class="jsts">
+  <div class="jst" style="background:var(--gnb);border-color:rgba(74,222,128,.2)"><div class="jsv" style="color:var(--gn)">${S.fcK.length}</div><div class="jsl" style="color:var(--gn)">覚えた</div></div>
+  <div class="jst" style="background:var(--rdb);border-color:rgba(248,113,113,.2)"><div class="jsv" style="color:var(--rd)">${S.fcG.length}</div><div class="jsl" style="color:var(--rd)">もう一度</div></div>
+</div>`;
+}
+function rFCD(){
+  const k=S.fcK.length,g=S.fcG.length,t=k+g,p=t>0?Math.round(k/t*100):100;
+  return `<div class="card rhero"><div style="font-size:36px;margin-bottom:10px">🎉</div>
+<div style="font-size:10px;color:var(--t3);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:700">学習完了 · ${S.fcDN}</div>
+<div class="rpct" style="color:${pc(p)}">${p}%</div><div style="font-size:14px;color:var(--t2);margin-top:6px">${k} / ${t} 枚 覚えた</div>
+<div style="font-size:12px;color:var(--t3);margin-top:6px">${p>=80?'完璧！':'繰り返し学習しよう'}</div></div>
+${g>0?`<div class="arow"><button class="btn btnp" style="flex:1" onclick="openRetry()">⟳ 間違えた${g}枚を再挑戦</button></div>`:''}
+<div class="arow">
+  <button class="btn" style="flex:1" onclick="openDeck(S.fcDN)">最初から</button>
+  <button class="btn" style="flex:1" onclick="S.fcV='decks';render()">デッキ一覧</button>
+</div>`;
+}
+function markFC(ok){const c=S.fcDeck[S.fcI];if(ok)S.fcK.push(c.id);else S.fcG.push(c.id);S.fcI++;S.fcFlip=false;
+  if(!S.data.todayDone)S.data.todayDone={q:0,cards:0};
+  S.data.todayDone.cards=(S.data.todayDone.cards||0)+1;
+  save();
+  render();}
+
+// HISTORY
+function rHist(){
+  const sc=S.data.scores,a=avg();
+  const best=sc.length?Math.max(...sc.map(s=>Math.round(s.score/s.total*100))):0;
+  const maxP=sc.length?Math.max(...sc.map(s=>s.score/s.total*100)):100;
+  return `<div class="slbl">成績サマリー</div>
+<div class="mets" style="grid-template-columns:repeat(3,1fr)">
+  <div class="met"><div class="mv" style="color:${pc(a)}">${a}%</div><div class="mlbl">平均</div></div>
+  <div class="met"><div class="mv" style="color:${pc(best)}">${best}%</div><div class="mlbl">最高</div></div>
+  <div class="met"><div class="mv">${sc.length}</div><div class="mlbl">受験数</div></div>
+</div>
+${sc.length?`<div class="card"><div class="ctitle">スコア推移</div><div class="bc">${sc.map(s=>{const p=Math.round(s.score/s.total*100),h=Math.max(6,Math.round(p/maxP*58));return`<div class="bco"><div class="bcp">${p}%</div><div class="bcf" style="height:${h}px;background:${pc(p)}"></div><div class="bcd">${s.date}</div></div>`}).join('')}</div></div>`:''}
+<div class="slbl">受験履歴</div>
+<div class="card">${sc.length===0?'<div style="font-size:13px;color:var(--t3)">まだ受験履歴がありません</div>':[...sc].reverse().map(s=>{const p=Math.round(s.score/s.total*100);return`<div class="hrow"><div style="font-size:19px;font-weight:700;font-family:var(--mono);min-width:46px;color:${pc(p)}">${p}%</div><div style="flex:1"><div style="font-size:13px;color:var(--t)">${s.mode}</div><div style="font-size:11px;color:var(--t3);margin-top:1px">${s.date} · ${s.score}/${s.total}問</div></div></div>`}).join('')}</div>`;
+}
+
+// ADD
+function rAdd(){
+  return `<div class="seg"><button class="sgb ${S.aTab==='quiz'?'on':''}" onclick="S.aTab='quiz';render()">問題追加</button><button class="sgb ${S.aTab==='card'?'on':''}" onclick="S.aTab='card';render()">カード追加</button><button class="sgb ${S.aTab==='csv'?'on':''}" onclick="S.aTab='csv';render()">CSV読込</button></div>
+${S.aTab==='quiz'?rAQ():S.aTab==='card'?rAC():rACSV()}`;
+}
+function rAQ(){
+  const uq=S.data.uQ;
+  return `<div class="slbl">問題を手動追加</div>
+<div class="card">
+  <div class="fgrp"><label class="flbl">問題文</label><textarea class="inp" id="qt" placeholder="問題文を入力..."></textarea></div>
+  <div class="fgrp"><label class="flbl">分野</label><select class="inp" id="qf">${FIELDS.map(f=>`<option>${f}</option>`).join('')}</select></div>
+  <div class="fgrp"><label class="flbl">選択肢（各行に1つ）</label><textarea class="inp" id="qc" placeholder="選択肢A&#10;選択肢B&#10;選択肢C&#10;選択肢D"></textarea></div>
+  <div class="fgrp"><label class="flbl">正解</label><select class="inp" id="qa"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+  <div class="fgrp"><label class="flbl">解説</label><textarea class="inp" id="qe" placeholder="解説を入力..."></textarea></div>
+  <button class="btn btnp btnf" onclick="addQ()">追加する</button>
+</div>
+<div class="slbl">自作問題 (${uq.length}問) <span style="font-weight:400;color:var(--t3);font-size:10px">— タップで詳細表示</span></div>
+${uq.length===0
+  ? '<div class="card"><div style="font-size:13px;color:var(--t3)">まだ追加した問題がありません</div></div>'
+  : uq.map((q,i)=>`
+<div class="card" style="margin-bottom:8px;cursor:pointer" onclick="toggleQDetail(${i})">
+  <div style="display:flex;align-items:flex-start;gap:10px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:var(--t);line-height:1.5;word-break:break-all">${q.q}</div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <span style="font-size:10px;padding:2px 8px;border-radius:10px;background:var(--gl);color:var(--ac)">${q.field}</span>
+        <span style="font-size:10px;color:var(--t3)">正解: ${al(q.ans)}</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+      <button class="btn" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();toggleQDetail(${i})">${S.qDetailOpen===i?'▲':'▼'}</button>
+      <button class="btn btnd" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();delQ(${i})">削除</button>
+    </div>
+  </div>
+  ${S.qDetailOpen===i?`
+  <div style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--bd)">
+    <div style="font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">選択肢</div>
+    ${q.choices.map((c,ci)=>`
+    <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 10px;margin-bottom:4px;border-radius:var(--rs);background:${ci===q.ans?'var(--gnb)':'var(--bg3)'};border:.5px solid ${ci===q.ans?'rgba(74,222,128,.3)':'var(--bd)'}">
+      <span style="font-size:12px;font-weight:700;color:${ci===q.ans?'var(--gn)':'var(--t3)'};flex-shrink:0">${al(ci)}${ci===q.ans?' ✓':''}</span>
+      <span style="font-size:13px;color:${ci===q.ans?'var(--gn)':'var(--t2)'};line-height:1.5;word-break:break-all">${c}</span>
+    </div>`).join('')}
+    ${q.exp?`
+    <div style="margin-top:10px;padding:10px 12px;background:var(--blb);border:.5px solid rgba(96,165,250,.18);border-radius:var(--rs)">
+      <div style="font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">解説</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.6;word-break:break-all">${q.exp}</div>
+    </div>`:''}
+  </div>`:''}
+</div>`).join('')}`;
+}
+function toggleQDetail(i){S.qDetailOpen=(S.qDetailOpen===i?null:i);render()}
+function addQ(){
+  const qt=$('qt').value.trim(),qf=$('qf').value,qc=$('qc').value.trim().split('\n').filter(Boolean),qa=parseInt($('qa').value),qe=$('qe').value.trim();
+  if(!qt||qc.length<2){alert('問題文と選択肢（2つ以上）を入力してください');return}
+  S.data.uQ.push({id:Date.now(),field:qf,year:null,q:qt,choices:qc,ans:qa,exp:qe||'解説なし'});save();render();
+}
+function delQ(i){if(S.qDetailOpen===i)S.qDetailOpen=null;S.data.uQ.splice(i,1);save();render()}
+
+function rAC(){
+  const cats=[...new Set(S.data.cards.map(c=>c.cat))];
+  return `<div class="slbl">カードを手動追加</div>
+<div class="card">
+  <div class="fgrp"><label class="flbl">用語</label><input class="inp" id="ct" type="text" placeholder="例：CPU"></div>
+  <div class="fgrp"><label class="flbl">意味・解説</label><textarea class="inp" id="cd" placeholder="用語の意味や解説を入力..."></textarea></div>
+  <div class="fgrp"><label class="flbl">カテゴリ</label><input class="inp" id="ccat" list="clist" placeholder="カテゴリを入力または選択"><datalist id="clist">${cats.map(c=>`<option value="${c}">`).join('')}</datalist></div>
+  <button class="btn btnp btnf" onclick="addCard()">追加する</button>
+</div>
+<div class="slbl">登録済みカード (${S.data.cards.length}枚)</div>
+<div class="card">${S.data.cards.map((c,i)=>`<div class="lrow"><div style="width:8px;height:8px;border-radius:50%;background:${cc(c.cat)};flex-shrink:0;margin-top:3px"></div><div style="flex:1"><div style="font-size:13px;color:var(--t)">${c.term}</div><div style="font-size:11px;color:var(--t3);margin-top:1px">${c.cat} · ${c.def.slice(0,28)}${c.def.length>28?'...':''}</div></div><button class="btn btnd" style="font-size:11px;padding:5px 9px;flex-shrink:0" onclick="delCard(${i})">削除</button></div>`).join('')}</div>`;
+}
+function addCard(){
+  const t=$('ct').value.trim(),d=$('cd').value.trim(),c=$('ccat').value.trim()||'その他';
+  if(!t||!d){alert('用語と意味を入力してください');return}
+  S.data.cards.push({id:'u'+Date.now(),term:t,def:d,cat:c});save();render();
+}
+function delCard(i){S.data.cards.splice(i,1);save();render()}
+
+function rACSV(){
+  return `<div class="seg" style="margin-bottom:14px">
+  <button class="sgb ${S.csvQ?'on':''}" onclick="S.csvQ=true;S.cpQ=[];S.cpC=[];render()">問題CSV</button>
+  <button class="sgb ${!S.csvQ?'on':''}" onclick="S.csvQ=false;S.cpQ=[];S.cpC=[];render()">カードCSV</button>
+</div>
+<div class="card">${S.csvQ?rCSVQ():rCSVC()}</div>`;
+}
+function rCSVQ(){
+  return `<div style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.65;background:var(--bg3);border-radius:var(--rs);padding:10px"><div style="font-weight:700;color:var(--t);margin-bottom:3px">CSVの形式</div>問題文,選択A,選択B,選択C,選択D,正解(0〜3),解説,分野</div>
+<div class="csvz" onclick="$('fiq').click()" ondragover="ev(event)" ondrop="dropF(event,'q')"><div style="font-size:26px;margin-bottom:8px">📄</div><div style="font-size:13px;font-weight:700;color:var(--t);margin-bottom:3px">CSVファイルを選択</div><div style="font-size:11px;color:var(--t3)">タップして選択 / ドラッグ&ドロップ</div></div>
+<input type="file" id="fiq" accept=".csv" style="display:none" onchange="loadF(event,'q')">
+${S.cpQ.length?`<div class="csvpv">${S.cpQ.slice(0,6).map(r=>`<div class="csvr">${r.q.slice(0,44)}... [${r.field}]</div>`).join('')}${S.cpQ.length>6?`<div class="csvr" style="color:var(--t3)">… 他${S.cpQ.length-6}問</div>`:''}</div><button class="btn btnp btnf" style="margin-top:10px" onclick="impQ()">✓ ${S.cpQ.length}問をインポート</button>`:''}`;
+}
+function rCSVC(){
+  return `<div style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.65;background:var(--bg3);border-radius:var(--rs);padding:10px"><div style="font-weight:700;color:var(--t);margin-bottom:3px">CSVの形式</div>用語,意味・解説,カテゴリ</div>
+<div class="csvz" onclick="$('fic').click()" ondragover="ev(event)" ondrop="dropF(event,'c')"><div style="font-size:26px;margin-bottom:8px">📄</div><div style="font-size:13px;font-weight:700;color:var(--t);margin-bottom:3px">CSVファイルを選択</div><div style="font-size:11px;color:var(--t3)">タップして選択 / ドラッグ&ドロップ</div></div>
+<input type="file" id="fic" accept=".csv" style="display:none" onchange="loadF(event,'c')">
+${S.cpC.length?`<div class="csvpv">${S.cpC.slice(0,6).map(r=>`<div class="csvr">${r.term} → ${r.def.slice(0,32)}...</div>`).join('')}${S.cpC.length>6?`<div class="csvr" style="color:var(--t3)">… 他${S.cpC.length-6}枚</div>`:''}</div><button class="btn btnp btnf" style="margin-top:10px" onclick="impC()">✓ ${S.cpC.length}枚をインポート</button>`:''}`;
+}
+const ev=e=>{e.preventDefault();e.stopPropagation()};
+function dropF(e,t){ev(e);const f=e.dataTransfer.files[0];if(f)parseF(f,t)}
+function loadF(e,t){const f=e.target.files[0];if(f)parseF(f,t)}
+function parseF(file,type){
+  const r=new FileReader();
+  r.onload=e=>{
+    const rows=e.target.result.split('\n').map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
+    if(type==='q'){
+      S.cpQ=rows.map(row=>{
+        const c=pRow(row);if(c.length<6)return null;
+        const[q,a,b,cc2,d,ans,exp='',field='その他']=c;
+        const n=parseInt(ans);if(isNaN(n)||n<0||n>3)return null;
+        return{id:Date.now()+Math.random(),field:field||'その他',year:null,q,choices:[a,b,cc2,d],ans:n,exp:exp||'解説なし'};
+      }).filter(Boolean);
+    }else{
+      S.cpC=rows.map(row=>{
+        const c=pRow(row);if(c.length<2)return null;
+        const[term,def,cat='その他']=c;
+        return{id:'csv'+Date.now()+Math.random(),term,def,cat:cat||'その他'};
+      }).filter(Boolean);
+    }
+    render();
+  };
+  r.readAsText(file,'UTF-8');
+}
+function pRow(row){
+  const res=[];let cur='',inQ=false;
+  for(let i=0;i<row.length;i++){
+    const ch=row[i];
+    if(ch==='"'){if(inQ&&row[i+1]==='"'){cur+='"';i++}else inQ=!inQ}
+    else if(ch===','&&!inQ){res.push(cur.trim());cur=''}
+    else cur+=ch;
+  }
+  res.push(cur.trim());return res;
+}
+function impQ(){const n=S.cpQ.length;S.data.uQ.push(...S.cpQ);S.cpQ=[];save();alert(n+'問をインポートしました');render()}
+function impC(){const n=S.cpC.length;S.data.cards.push(...S.cpC);S.cpC=[];save();alert(n+'枚のカードをインポートしました');render()}
+
+render();
+</script>
+</body>
+</html>
